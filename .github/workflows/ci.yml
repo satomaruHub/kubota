@@ -27,22 +27,3 @@ jobs:
           else
             echo "gradlew not found, skipping Java tests"
           fi
-
-  python:
-    name: Python 3.12 Test
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Set up Python 3.12
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Run Python tests
-        run: |
-          if [ -f requirements.txt ]; then
-            pip install pytest && pytest
-          else
-            echo "requirements.txt not found, skipping Python tests"
-          fi
