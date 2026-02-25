@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>index</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      max-width: 320px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+
+    h1 {
+      font-size: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    label {
+      display: block;
+      margin-top: 0.75rem;
+      font-weight: bold;
+    }
+
+    input[type="text"],
+    input[type="password"] {
+      width: 100%;
+      padding: 0.5rem;
+      margin-top: 0.25rem;
+      box-sizing: border-box;
+    }
+
+    .buttons {
+      margin-top: 1.5rem;
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .button {
+      display: inline-block;
+      padding: 0.5rem 1rem;
+      background: #2563eb;
+      color: white;
+      text-decoration: none;
+      border-radius: 4px;
+      border: none;
+      cursor: pointer;
+      font-size: 1rem;
+      text-align: center;
+    }
+
+    button[type="submit"] {
+      background: #2563eb;
+      color: white;
+      cursor: pointer;
+    }
+
+    .button.secondary {
+      background: #666;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>ログイン</h1>
+  <p th:if="${param.error}" style="color: red;">ログインIDまたはパスワードが正しくありません。</p>
+  <form method="post" action="/login">
+    <label for="loginId">ログインID</label>
+    <input type="text" id="loginId" name="loginId" autocomplete="username" />
+    <label for="password">パスワード</label>
+    <input type="password" id="password" name="password" autocomplete="current-password" />
+    <div class="buttons">
+      <button type="submit" class="button">ログイン</button>
+      <a href="/register" class="button secondary">新規登録</a>
+    </div>
+  </form>
+</body>
+
+</html>

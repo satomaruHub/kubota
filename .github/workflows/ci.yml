@@ -8,7 +8,7 @@ on:
 
 jobs:
   java:
-    name: Java 21 Test
+    name: Java 21 / Spring Boot
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -18,31 +18,10 @@ jobs:
         with:
           java-version: "21"
           distribution: "temurin"
+          cache: "maven"
 
-      - name: Run Java tests
-        run: |
-          if [ -f ./gradlew ]; then
-            chmod +x ./gradlew
-            ./gradlew test
-          else
-            echo "gradlew not found, skipping Java tests"
-          fi
+      - name: Set up Maven
+        run: sudo apt-get update && sudo apt-get install -y maven
 
-  python:
-    name: Python 3.12 Test
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Set up Python 3.12
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Run Python tests
-        run: |
-          if [ -f requirements.txt ]; then
-            pip install pytest && pytest
-          else
-            echo "requirements.txt not found, skipping Python tests"
-          fi
+      - name: Build and test
+        run: mvn -B verify

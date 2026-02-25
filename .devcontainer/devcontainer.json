@@ -3,34 +3,18 @@
   "dockerComposeFile": "compose.yaml",
   "service": "app",
   "workspaceFolder": "/workspaces",
-
   "features": {
-    "ghcr.io/devcontainers/features/java:1": {
-      "version": "21",
-      "installMaven": "true",
-      "installGradle": "true"
-    },
-    "ghcr.io/devcontainers/features/python:1": {
-      "version": "3.12"
-    },
-    "ghcr.io/devcontainers/features/node:1": {
-      "version": "lts"
-    },
     "ghcr.io/devcontainers/features/docker-in-docker:2": {},
-    "ghcr.io/devcontainers/features/git:1": {}
   },
-
   "customizations": {
     "vscode": {
       "extensions": [
         "ms-ceintl.vscode-language-pack-ja",
         "mhutchie.git-graph",
-        "vmware.vscode-boot-dev-pack",
-        "ms-python.python",
+        "vscjava.vscode-spring-boot",
         "ms-ossdata.vscode-pgsql"
       ]
     }
   },
-
-  "postCreateCommand": "echo '=== Java ===' && java -version 2>&1 && echo '' && echo '=== Python ===' && python3 --version && echo '' && echo '=== Node.js ===' && node --version && echo '' && echo '=== Docker ===' && docker --version && echo '' && echo '=== Git ===' && git --version"
+  "postCreateCommand": "echo '=== Java ===' && java -version 2>&1 && echo '' && echo '=== Maven ===' && mvn -v && echo '' && echo '=== Docker ===' && docker --version && echo '' && echo '=== Git ===' && git --version"
 }

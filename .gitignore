@@ -1,6 +1,9 @@
-.DS_Store 
-node_modules/ 
-__pycache__/ 
-*.class 
-.venv/ 
-.vscode/ 
+.DS_Store
+node_modules/
+__pycache__/
+*.class
+.venv/
+.vscode/
+target/
+dist/
+spring-boot-devtools.properties
