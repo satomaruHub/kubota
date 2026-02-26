@@ -38,14 +38,21 @@ chmod +x scripts/create-db.sh && ./scripts/create-db.sh
 
 ```bash
 mvn spring-boot:run
+
+http://localhost:8080/
+
 ```
 
 ### 4. 動作確認
 
-- ブラウザで **http://localhost:8080** を開く
-- **新規登録**: 「新規登録」→ ログインID・パスワードを入力して登録
-- **ログイン**: 登録した ID/パスワードでログイン → ホーム画面へ遷移することを確認
-- **ログアウト**: ホームの「ログアウト」→ ログイン画面に戻ることを確認
+####データの中身を確認
+
+PGPASSWORD="${POSTGRES_PASSWORD:-password}" psql -h "${POSTGRES_HOST:-localhost}" -U "${POSTGRES_USER:-user}" -d "${POSTGRES_DB:-hackathon_db}" -c "
+SELECT id, login_id FROM users;
+SELECT * FROM learning_records;
+SELECT id, name, owner_id FROM guilds;
+SELECT * FROM guild_members;
+"
 
 ### 5. テストのみ実行
 

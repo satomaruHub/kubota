@@ -3,13 +3,160 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>home</title>
+    <title>ホーム</title>
     <style>
+      * { box-sizing: border-box; }
+      body { font-family: 'Segoe UI', sans-serif; margin: 0; padding: 1rem; background: #f5f5f5; }
+      .header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; padding: 0.75rem; background: #fff; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+      .total-time { font-size: 1.25rem; font-weight: 600; color: #1a73e8; }
       .button { display: inline-block; padding: 0.5rem 1rem; background: #666; color: white; text-decoration: none; border-radius: 4px; border: none; cursor: pointer; font-size: 1rem; }
+      .button.primary { background: #1a73e8; }
+      .tabs { display: flex; gap: 0; margin-bottom: 0; background: #fff; border-radius: 8px 8px 0 0; box-shadow: 0 1px 0 rgba(0,0,0,0.08); overflow: hidden; }
+      .tabs a { padding: 0.75rem 1.25rem; text-decoration: none; color: #5f6368; font-weight: 500; border-bottom: 3px solid transparent; }
+      .tabs a:hover { background: #f8f9fa; color: #1a73e8; }
+      .tabs a.active { color: #1a73e8; border-bottom-color: #1a73e8; background: #fff; }
+      .panel { background: #fff; padding: 1.25rem; border-radius: 0 0 8px 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-top: 0; }
+      .form-group { margin-bottom: 1rem; }
+      .form-group label { display: block; margin-bottom: 0.25rem; font-weight: 500; color: #333; }
+      .form-group input, .form-group textarea { width: 100%; max-width: 20rem; padding: 0.5rem; border: 1px solid #dadce0; border-radius: 4px; font-size: 1rem; }
+      .form-group textarea { min-height: 4rem; resize: vertical; }
+      .error { color: #d93025; font-size: 0.875rem; margin-top: 0.25rem; }
+      table { width: 100%; border-collapse: collapse; }
+      th, td { padding: 0.5rem 0.75rem; text-align: left; border-bottom: 1px solid #eee; }
+      th { background: #f8f9fa; font-weight: 600; color: #333; }
+      .rank-1 { color: #f9ab00; font-weight: 700; }
+      .rank-2 { color: #5f6368; font-weight: 600; }
+      .rank-3 { color: #cd7f32; font-weight: 600; }
+      .guild-search { margin-bottom: 1rem; display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+      .guild-search input { flex: 1; min-width: 12rem; padding: 0.5rem; border: 1px solid #dadce0; border-radius: 4px; }
+      .guild-list { margin-top: 1rem; }
+      .guild-item { padding: 0.75rem; border: 1px solid #eee; border-radius: 6px; margin-bottom: 0.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+      .guild-item .name { font-weight: 600; }
+      .guild-item .desc { color: #5f6368; font-size: 0.9rem; margin-top: 0.25rem; }
+      .guild-item .owner { font-size: 0.85rem; color: #80868b; }
+      .badge { display: inline-block; padding: 0.2rem 0.5rem; background: #e8f0fe; color: #1a73e8; border-radius: 4px; font-size: 0.8rem; }
+      .empty { color: #80868b; padding: 1rem 0; }
     </style>
   </head>
   <body>
-    <p th:if="${sessionUser}" th:text="'ようこそ、' + ${sessionUser.loginId} + ' さん'"></p>
-    <a href="/logout" class="button" role="button">ログアウト</a>
+    <header class="header">
+      <div>
+        <p th:if="${sessionUser}" th:text="'ようこそ、' + ${sessionUser.loginId} + ' さん'"></p>
+        <p class="total-time" th:if="${sessionUser}">
+          学習総時間: <span th:text="${totalLearningMinutes}">0</span> 分
+          <span th:if="${totalLearningMinutes >= 60}" th:with="h=${totalLearningMinutes / 60}, m=${totalLearningMinutes % 60}">
+            (<span th:text="${h + ' 時間 ' + m + ' 分'}"></span>)
+          </span>
+        </p>
+      </div>
+      <a href="/logout" class="button" role="button">ログアウト</a>
+    </header>
+
+    <nav class="tabs">
+      <a th:href="@{/home(tab='learning')}" th:classappend="${activeTab == 'learning'} ? 'active' : ''">学習記録</a>
+      <a th:href="@{/home(tab='guild', guildQuery=${guildQuery})}" th:classappend="${activeTab == 'guild'} ? 'active' : ''">ギルド</a>
+      <a th:href="@{/home(tab='ranking')}" th:classappend="${activeTab == 'ranking'} ? 'active' : ''">ランキング</a>
+    </nav>
+
+    <main class="panel">
+      <!-- 学習記録タブ -->
+      <section th:if="${activeTab == 'learning'}">
+        <h2>学習時間を記録</h2>
+        <form th:action="@{/home/learning}" th:object="${learningRecordForm}" method="post">
+          <div class="form-group">
+            <label for="minutes">学習時間（分）</label>
+            <input type="number" id="minutes" th:field="*{minutes}" min="1" placeholder="例: 60" />
+            <p class="error" th:if="${#fields.hasErrors('minutes')}" th:errors="*{minutes}"></p>
+          </div>
+          <div class="form-group">
+            <label for="memo">メモ（任意）</label>
+            <textarea id="memo" th:field="*{memo}" placeholder="例: 英語の単語帳"></textarea>
+          </div>
+          <button type="submit" class="button primary">記録する</button>
+        </form>
+
+        <h3 style="margin-top: 1.5rem;">直近の記録</h3>
+        <div th:if="${#lists.isEmpty(recentRecords)}" class="empty">まだ記録がありません。</div>
+        <table th:if="${!#lists.isEmpty(recentRecords)}">
+          <thead>
+            <tr>
+              <th>日時</th>
+              <th>分数</th>
+              <th>メモ</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="r : ${recentRecords}">
+              <td th:text="${#temporals.format(r.recordedAt, 'yyyy/MM/dd HH:mm')}"></td>
+              <td th:text="${r.minutes} + ' 分'"></td>
+              <td th:text="${r.memo != null} ? ${r.memo} : '-'"></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- ギルドタブ -->
+      <section th:if="${activeTab == 'guild'}">
+        <h2>ギルドを作成</h2>
+        <form th:action="@{/home/guild/create}" th:object="${guildForm}" method="post">
+          <div class="form-group">
+            <label for="guildName">ギルド名</label>
+            <input type="text" id="guildName" th:field="*{name}" placeholder="例: 朝活部" />
+            <p class="error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></p>
+          </div>
+          <div class="form-group">
+            <label for="guildDesc">説明（任意）</label>
+            <textarea id="guildDesc" th:field="*{description}" placeholder="ギルドの説明"></textarea>
+          </div>
+          <p class="error" th:if="${guildError}" th:text="${guildError}"></p>
+          <button type="submit" class="button primary">作成する</button>
+        </form>
+
+        <h3 style="margin-top: 1.5rem;">ギルドを検索・参加</h3>
+        <form th:action="@{/home}" method="get" class="guild-search">
+          <input type="hidden" name="tab" value="guild" />
+          <input type="search" name="guildQuery" th:value="${guildQuery}" placeholder="ギルド名で検索" />
+          <button type="submit" class="button">検索</button>
+        </form>
+        <div class="guild-list">
+          <div th:if="${#lists.isEmpty(guildSearchResults)}" class="empty">ギルドがありません。上で作成するか、検索してみてください。</div>
+          <div th:each="g : ${guildSearchResults}" class="guild-item">
+            <div>
+              <span class="name" th:text="${g.name}"></span>
+              <span th:if="${g.joined}" class="badge">参加中</span>
+              <p class="desc" th:if="${g.description}" th:text="${g.description}"></p>
+              <p class="owner" th:text="'オーナー: ' + ${g.ownerLoginId}"></p>
+            </div>
+            <form th:if="${!g.joined}" th:action="@{/home/guild/join/{id}(id=${g.id})}" method="post" style="margin: 0;">
+              <button type="submit" class="button primary">参加する</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- ランキングタブ -->
+      <section th:if="${activeTab == 'ranking'}">
+        <h2>ギルドランキング</h2>
+        <p class="empty" th:if="${#lists.isEmpty(guildRanking)}">まだギルドがありません。ギルドタブで作成しましょう。</p>
+        <table th:if="${!#lists.isEmpty(guildRanking)}">
+          <thead>
+            <tr>
+              <th>順位</th>
+              <th>ギルド名</th>
+              <th>合計学習時間（分）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="row : ${guildRanking}">
+              <td>
+                <span th:classappend="${(row.rank == 1) ? 'rank-1' : ((row.rank == 2) ? 'rank-2' : ((row.rank == 3) ? 'rank-3' : ''))}" th:text="${row.rank}"></span>
+              </td>
+              <td th:text="${row.guildName}"></td>
+              <td th:text="${row.totalMinutes} + ' 分'"></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
   </body>
 </html>
