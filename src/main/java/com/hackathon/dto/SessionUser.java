@@ -12,8 +12,12 @@ import java.io.Serializable;
 @AllArgsConstructor
 public class SessionUser implements Serializable {
 
+    /** シリアルバージョンUID */
     private static final long serialVersionUID = 1L;
 
+    /** ユーザーID */
     private final Long id;
+
+    /** ログインID */
     private final String loginId;
 }

@@ -29,27 +29,58 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.util.List;
 import java.util.Locale;
 
+/**
+ * ホーム・登録・学習記録・ギルド関連の画面を扱うコントローラ。
+ */
 @Controller
 @Slf4j
 @RequiredArgsConstructor
 public class HomeController {
 
+    /** ユーザーリポジトリ */
     private final UserRepository userRepository;
+
+    /** パスワードエンコーダ */
     private final PasswordEncoder passwordEncoder;
+
+    /** メッセージソース（国際化・エラーメッセージ） */
     private final MessageSource messageSource;
+
+    /** 学習記録サービス */
     private final LearningService learningService;
+
+    /** ギルドサービス */
     private final GuildService guildService;
 
+    /**
+     * ルートパスを /index にリダイレクトする。
+     *
+     * @return リダイレクト先ビュー名
+     */
     @GetMapping("/")
     public String root() {
         return "redirect:/index";
     }
 
+    /**
+     * トップ（ログイン）画面を表示する。
+     *
+     * @return ビュー名
+     */
     @GetMapping("/index")
     public String index() {
         return "index";
     }
 
+    /**
+     * ホーム画面を表示する。未ログインの場合は /index にリダイレクトする。
+     *
+     * @param sessionUser セッションのユーザー（未ログイン時は null）
+     * @param tab 表示タブ（learning / guild 等）
+     * @param guildQuery ギルド検索クエリ
+     * @param model モデル
+     * @return ビュー名またはリダイレクト
+     */
     @GetMapping("/home")
     public String home(
             @SessionAttribute(name = LoginSuccessHandler.SESSION_ATTRIBUTE_USER, required = false) SessionUser sessionUser,
@@ -81,6 +112,15 @@ public class HomeController {
         return "home";
     }
 
+    /**
+     * 学習記録を登録する。未ログインまたはバリデーションエラー時はリダイレクトまたはフォーム再表示。
+     *
+     * @param sessionUser セッションのユーザー
+     * @param form 学習記録フォーム
+     * @param bindingResult バリデーション結果
+     * @param redirectAttributes リダイレクト用属性
+     * @return リダイレクト先
+     */
     @PostMapping("/home/learning")
     public String recordLearning(
             @SessionAttribute(name = LoginSuccessHandler.SESSION_ATTRIBUTE_USER, required = false) SessionUser sessionUser,
@@ -102,6 +142,15 @@ public class HomeController {
         return "redirect:/home";
     }
 
+    /**
+     * ギルドを作成する。未ログイン・バリデーションエラー・同名存在時はリダイレクトまたはエラー表示。
+     *
+     * @param sessionUser セッションのユーザー
+     * @param form ギルドフォーム
+     * @param bindingResult バリデーション結果
+     * @param redirectAttributes リダイレクト用属性
+     * @return リダイレクト先
+     */
     @PostMapping("/home/guild/create")
     public String createGuild(
             @SessionAttribute(name = LoginSuccessHandler.SESSION_ATTRIBUTE_USER, required = false) SessionUser sessionUser,
@@ -129,6 +178,14 @@ public class HomeController {
         return "redirect:/home";
     }
 
+    /**
+     * 指定ギルドに参加する。未ログインの場合は /index にリダイレクトする。
+     *
+     * @param sessionUser セッションのユーザー
+     * @param guildId 参加するギルドID
+     * @param redirectAttributes リダイレクト用属性
+     * @return リダイレクト先
+     */
     @PostMapping("/home/guild/join/{guildId}")
     public String joinGuild(
             @SessionAttribute(name = LoginSuccessHandler.SESSION_ATTRIBUTE_USER, required = false) SessionUser sessionUser,
@@ -143,6 +200,14 @@ public class HomeController {
         return "redirect:/home";
     }
 
+    /**
+     * 新規登録フォーム画面を表示する。
+     *
+     * @param error エラーコード（任意）
+     * @param model モデル
+     * @param locale ロケール
+     * @return ビュー名
+     */
     @GetMapping("/register")
     public String registerForm(
             @RequestParam(name = "error", required = false) String error,
@@ -155,6 +220,14 @@ public class HomeController {
         return "register";
     }
 
+    /**
+     * 新規登録を処理する。バリデーションエラー・重複ログインID・その他例外時は適宜エラー表示またはリダイレクト。
+     *
+     * @param form 登録フォーム
+     * @param bindingResult バリデーション結果
+     * @param redirectAttributes リダイレクト用属性
+     * @return ビュー名またはリダイレクト先
+     */
     @PostMapping("/register")
     public String register(
             @ModelAttribute("registerForm") @Valid RegisterForm form,

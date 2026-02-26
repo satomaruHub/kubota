@@ -10,6 +10,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * ユーザーエンティティ。ログインIDとパスワードハッシュを保持する。
+ */
 @Entity
 @Table(name = "users")
 @Getter
@@ -17,16 +20,25 @@ import lombok.Setter;
 @NoArgsConstructor
 public class User {
 
+    /** 主キー */
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    /** ログインID（一意） */
     @Column(name = "login_id", nullable = false, unique = true, length = 100)
     private String loginId;
 
+    /** パスワードのハッシュ値 */
     @Column(name = "password_hash", nullable = false, length = 255)
     private String passwordHash;
 
+    /**
+     * ログインIDとパスワードハッシュを指定してユーザーを生成する。
+     *
+     * @param loginId ログインID
+     * @param passwordHash パスワードのハッシュ値
+     */
     public User(String loginId, String passwordHash) {
         this.loginId = loginId;
         this.passwordHash = passwordHash;
