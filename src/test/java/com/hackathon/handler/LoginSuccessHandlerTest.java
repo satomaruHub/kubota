@@ -58,7 +58,6 @@ class LoginSuccessHandlerTest {
     void onAuthenticationSuccess_whenUserNotFound_redirectsWithoutSettingSession() throws Exception {
         when(authentication.getName()).thenReturn("unknown");
         when(userRepository.findByLoginId("unknown")).thenReturn(Optional.empty());
-        when(request.getSession(true)).thenReturn(session);
         when(request.getContextPath()).thenReturn("");
 
         loginSuccessHandler.onAuthenticationSuccess(request, response, authentication);
