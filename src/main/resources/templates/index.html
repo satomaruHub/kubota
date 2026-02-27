@@ -12,14 +12,13 @@
   <div class="container">
     <header class="header">
       <div class="header-left">
-        <span class="app-title">学習ダッシュボード</span>
-        <span class="level-badge">ようこそ</span>
+        <span class="app-title">Skill Guild</span>
       </div>
     </header>
 
     <main class="panel">
       <div class="intro-card">
-        <p>学習を記録して EXP を貯め、レベルアップ。ギルドで仲間とランキングを競おう。</p>
+        <p>学習を記録して EXP を貯め、レベルアップ。<br>ギルドで仲間とランキングを競おう!</p>
       </div>
       <p th:if="${param.error}" class="login-error">ログインIDまたはパスワードが正しくありません。</p>
       <form method="post" action="/login" class="auth-form">
