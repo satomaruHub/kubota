@@ -53,45 +53,12 @@ body {
   font-size: 0.95rem;
 }
 
-/* タブ（ホームと同じ） */
-.tabs {
-  display: flex;
-  gap: 0;
-  margin-bottom: 0;
-  background: rgba(255, 255, 255, 0.06);
-  border-radius: 12px 12px 0 0;
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-bottom: none;
-}
-
-.tabs a {
-  padding: 0.75rem 1.25rem;
-  text-decoration: none;
-  color: #a0a0a0;
-  font-weight: 500;
-  flex: 1;
-  text-align: center;
-}
-
-.tabs a:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: #fff;
-}
-
-.tabs a.active {
-  color: #ff6b6b;
-  background: rgba(255, 255, 255, 0.08);
-}
-
-/* パネル（ホームの main.panel と同じ） */
+/* パネル */
 .panel {
   background: rgba(255, 255, 255, 0.06);
   padding: 1.25rem;
-  border-radius: 0 0 12px 12px;
+  border-radius: 12px;
   border: 1px solid rgba(255, 255, 255, 0.1);
-  border-top: none;
-  margin-top: 0;
 }
 
 /* イントロカード（ホームの stats-card / guild-quick 風） */
