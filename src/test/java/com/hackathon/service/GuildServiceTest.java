@@ -3,18 +3,25 @@ package com.hackathon.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.hackathon.domain.Guild;
 import com.hackathon.domain.GuildMember;
+import com.hackathon.domain.GuildPost;
 import com.hackathon.domain.User;
 import com.hackathon.dto.GuildForm;
 import com.hackathon.dto.GuildRankingRow;
 import com.hackathon.dto.GuildSearchResult;
+import com.hackathon.dto.GuildMemberContribution;
+import com.hackathon.dto.GuildPostDto;
+import com.hackathon.dto.MyGuildDto;
 import com.hackathon.repository.GuildMemberRepository;
+import com.hackathon.repository.GuildPostRepository;
 import com.hackathon.repository.GuildRepository;
 import com.hackathon.repository.LearningRecordRepository;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -22,6 +29,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.PageRequest;
 
 @ExtendWith(MockitoExtension.class)
 class GuildServiceTest {
@@ -31,7 +39,11 @@ class GuildServiceTest {
     @Mock
     GuildMemberRepository guildMemberRepository;
     @Mock
+    GuildPostRepository guildPostRepository;
+    @Mock
     LearningRecordRepository learningRecordRepository;
+    @Mock
+    LearningService learningService;
 
     @InjectMocks
     GuildService guildService;
@@ -147,6 +159,213 @@ class GuildServiceTest {
         guildService.joinGuild(10L, user);
 
         verify(guildMemberRepository).existsByGuildIdAndUserId(10L, 2L);
-        verify(guildMemberRepository, org.mockito.Mockito.never()).save(any());
+        verify(guildMemberRepository, never()).save(any());
+    }
+
+    @Test
+    void getGuildRankingMonthly_returnsSortedByMonthlyExp() {
+        User owner = new User("owner", "hash");
+        owner.setId(1L);
+        Guild g1 = new Guild("G1", null, owner);
+        g1.setId(1L);
+        Guild g2 = new Guild("G2", null, owner);
+        g2.setId(2L);
+        when(guildRepository.findAll()).thenReturn(List.of(g1, g2));
+        GuildMember m1 = new GuildMember(g1, owner);
+        when(guildMemberRepository.findByGuildId(1L)).thenReturn(List.of(m1));
+        when(guildMemberRepository.findByGuildId(2L)).thenReturn(List.of());
+        when(learningRecordRepository.sumMinutesByUserIdBetween(eq(1L), any(Instant.class), any(Instant.class)))
+                .thenReturn(80L);
+
+        List<GuildRankingRow> result = guildService.getGuildRankingMonthly();
+
+        assertThat(result).hasSize(2);
+        assertThat(result.get(0).getGuildName()).isEqualTo("G1");
+        assertThat(result.get(0).getTotalMinutes()).isEqualTo(80L);
+        assertThat(result.get(0).getRank()).isEqualTo(1);
+    }
+
+    @Test
+    void getMyGuildWorldRank_whenNotMember_returnsZero() {
+        when(guildMemberRepository.findByUserId(1L)).thenReturn(List.of());
+        int result = guildService.getMyGuildWorldRank(1L);
+        assertThat(result).isEqualTo(0);
+    }
+
+    @Test
+    void getMyGuildWorldRank_whenMember_returnsRank() {
+        User member = new User("member", "hash");
+        member.setId(1L);
+        User owner = new User("o", "hash");
+        owner.setId(10L);
+        Guild guild = new Guild("MyGuild", null, owner);
+        guild.setId(5L);
+        GuildMember membership = new GuildMember(guild, member);
+        when(guildMemberRepository.findByUserId(1L)).thenReturn(List.of(membership));
+        when(guildRepository.findAll()).thenReturn(List.of(guild));
+        when(guildMemberRepository.findByGuildId(5L)).thenReturn(List.of(membership));
+        when(learningRecordRepository.sumMinutesByUserId(1L)).thenReturn(100L);
+
+        int result = guildService.getMyGuildWorldRank(1L);
+
+        assertThat(result).isEqualTo(1);
+    }
+
+    @Test
+    void getMyGuild_whenNotMember_returnsEmpty() {
+        when(guildMemberRepository.findByUserId(1L)).thenReturn(List.of());
+        Optional<MyGuildDto> result = guildService.getMyGuild(1L);
+        assertThat(result).isEmpty();
+    }
+
+    @Test
+    void getMyGuild_whenMember_returnsDtoWithMembersAndPosts() {
+        User owner = new User("master", "hash");
+        owner.setId(10L);
+        User member = new User("someone", "hash");
+        member.setId(1L);
+        Guild guild = new Guild("MyGuild", null, owner);
+        guild.setId(5L);
+        GuildMember membership = new GuildMember(guild, member);
+        when(guildMemberRepository.findByUserId(1L)).thenReturn(List.of(membership));
+        when(guildMemberRepository.findByGuildId(5L)).thenReturn(List.of(membership));
+        when(learningService.getTotalMinutesByUserId(1L)).thenReturn(150L);
+        when(learningService.getLevelInfo(150L)).thenReturn(new int[]{2, 50, 50});
+        when(learningService.getThisMonthExpByUserId(1L)).thenReturn(50L);
+        when(learningService.hasRecordedToday(1L)).thenReturn(true);
+        when(guildPostRepository.findByGuildIdOrderByCreatedAtDesc(eq(5L), any(PageRequest.class)))
+                .thenReturn(List.of());
+
+        Optional<MyGuildDto> result = guildService.getMyGuild(1L);
+
+        assertThat(result).isPresent();
+        assertThat(result.get().getGuildName()).isEqualTo("MyGuild");
+        assertThat(result.get().getGuildMasterLoginId()).isEqualTo("master");
+        assertThat(result.get().getMembers()).hasSize(1);
+        assertThat(result.get().getMembers().get(0).getLoginId()).isEqualTo("someone");
+        assertThat(result.get().getMembers().get(0).getLevel()).isEqualTo(2);
+        assertThat(result.get().getMembers().get(0).getMonthlyExp()).isEqualTo(50L);
+        assertThat(result.get().getMembers().get(0).getStatus()).isEqualTo("本日完了");
+    }
+
+    @Test
+    void getGuildMembersWithContribution_returnsSortedByMonthlyExp() {
+        User u1 = new User("u1", "hash");
+        u1.setId(1L);
+        User u2 = new User("u2", "hash");
+        u2.setId(2L);
+        Guild guild = new Guild("G", null, u1);
+        guild.setId(10L);
+        when(guildMemberRepository.findByGuildId(10L)).thenReturn(
+                List.of(new GuildMember(guild, u1), new GuildMember(guild, u2)));
+        when(learningService.getTotalMinutesByUserId(1L)).thenReturn(100L);
+        when(learningService.getTotalMinutesByUserId(2L)).thenReturn(250L);
+        when(learningService.getLevelInfo(100L)).thenReturn(new int[]{2, 0, 100});
+        when(learningService.getLevelInfo(250L)).thenReturn(new int[]{3, 50, 50});
+        when(learningService.getThisMonthExpByUserId(1L)).thenReturn(20L);
+        when(learningService.getThisMonthExpByUserId(2L)).thenReturn(50L);
+        when(learningService.hasRecordedToday(1L)).thenReturn(false);
+        when(learningService.hasRecordedToday(2L)).thenReturn(true);
+
+        List<GuildMemberContribution> result = guildService.getGuildMembersWithContribution(10L);
+
+        assertThat(result).hasSize(2);
+        assertThat(result.get(0).getLoginId()).isEqualTo("u2");
+        assertThat(result.get(0).getLevel()).isEqualTo(3);
+        assertThat(result.get(0).getMonthlyExp()).isEqualTo(50L);
+        assertThat(result.get(0).getStatus()).isEqualTo("本日完了");
+        assertThat(result.get(1).getLoginId()).isEqualTo("u1");
+        assertThat(result.get(1).getLevel()).isEqualTo(2);
+        assertThat(result.get(1).getStatus()).isEqualTo("学習中");
+    }
+
+    @Test
+    void getGuildPosts_returnsPostsFromRepository() {
+        User user = new User("u", "hash");
+        user.setId(1L);
+        Guild guild = new Guild("G", null, user);
+        guild.setId(10L);
+        GuildPost post = new GuildPost(guild, user, "hello");
+        post.setCreatedAt(Instant.now());
+        when(guildPostRepository.findByGuildIdOrderByCreatedAtDesc(eq(10L), any(PageRequest.class)))
+                .thenReturn(List.of(post));
+
+        List<GuildPostDto> result = guildService.getGuildPosts(10L, 20);
+
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).getUserLoginId()).isEqualTo("u");
+        assertThat(result.get(0).getMessage()).isEqualTo("hello");
+    }
+
+    @Test
+    void postToGuild_whenMember_savesPost() {
+        User user = new User("u", "hash");
+        user.setId(1L);
+        Guild guild = new Guild("G", null, user);
+        guild.setId(10L);
+        when(guildRepository.findById(10L)).thenReturn(Optional.of(guild));
+        when(guildMemberRepository.existsByGuildIdAndUserId(10L, 1L)).thenReturn(true);
+        when(guildPostRepository.save(any(GuildPost.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        guildService.postToGuild(10L, user, " 今日も頑張る  ");
+
+        verify(guildPostRepository).save(any(GuildPost.class));
+    }
+
+    @Test
+    void postToGuild_whenNotMember_doesNotSave() {
+        User user = new User("u", "hash");
+        user.setId(1L);
+        Guild guild = new Guild("G", null, user);
+        guild.setId(10L);
+        when(guildRepository.findById(10L)).thenReturn(Optional.of(guild));
+        when(guildMemberRepository.existsByGuildIdAndUserId(10L, 1L)).thenReturn(false);
+
+        guildService.postToGuild(10L, user, "hello");
+
+        verify(guildPostRepository, never()).save(any());
+    }
+
+    @Test
+    void postToGuild_whenMessageEmpty_doesNotSave() {
+        User user = new User("u", "hash");
+        user.setId(1L);
+        Guild guild = new Guild("G", null, user);
+        guild.setId(10L);
+        when(guildRepository.findById(10L)).thenReturn(Optional.of(guild));
+        when(guildMemberRepository.existsByGuildIdAndUserId(10L, 1L)).thenReturn(true);
+
+        guildService.postToGuild(10L, user, "   ");
+
+        verify(guildPostRepository, never()).save(any());
+    }
+
+    @Test
+    void postToGuild_whenMessageOver500_doesNotSave() {
+        User user = new User("u", "hash");
+        user.setId(1L);
+        Guild guild = new Guild("G", null, user);
+        guild.setId(10L);
+        when(guildRepository.findById(10L)).thenReturn(Optional.of(guild));
+        when(guildMemberRepository.existsByGuildIdAndUserId(10L, 1L)).thenReturn(true);
+        String longMessage = "a".repeat(501);
+
+        guildService.postToGuild(10L, user, longMessage);
+
+        verify(guildPostRepository, never()).save(any());
+    }
+
+    @Test
+    void postToGuild_whenMessageNull_doesNotSave() {
+        User user = new User("u", "hash");
+        user.setId(1L);
+        Guild guild = new Guild("G", null, user);
+        guild.setId(10L);
+        when(guildRepository.findById(10L)).thenReturn(Optional.of(guild));
+        when(guildMemberRepository.existsByGuildIdAndUserId(10L, 1L)).thenReturn(true);
+
+        guildService.postToGuild(10L, user, null);
+
+        verify(guildPostRepository, never()).save(any());
     }
 }

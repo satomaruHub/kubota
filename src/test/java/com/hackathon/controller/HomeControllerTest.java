@@ -82,15 +82,22 @@ class HomeControllerTest {
         @Test
         void home_withSession_returnsHomeView() throws Exception {
             when(learningService.getTotalMinutesByUserId(1L)).thenReturn(100L);
+            when(learningService.getLevelInfo(100L)).thenReturn(new int[]{2, 0, 100});
+            when(learningService.getThisMonthExpByUserId(1L)).thenReturn(50L);
+            when(learningService.getLastMonthExpByUserId(1L)).thenReturn(30L);
             when(learningService.getRecentRecords(1L, 10)).thenReturn(List.of());
             when(guildService.searchGuilds(null, 1L)).thenReturn(List.of());
             when(guildService.getGuildRanking()).thenReturn(List.of());
+            when(guildService.getGuildRankingMonthly()).thenReturn(List.of());
+            when(guildService.getMyGuildWorldRank(1L)).thenReturn(0);
+            when(guildService.getMyGuild(1L)).thenReturn(Optional.empty());
 
             mockMvc.perform(get("/home")
                             .sessionAttr(LoginSuccessHandler.SESSION_ATTRIBUTE_USER, SESSION_USER))
                     .andExpect(status().isOk())
                     .andExpect(view().name("home"))
                     .andExpect(model().attributeExists("sessionUser"))
+                    .andExpect(model().attributeExists("dashboardStats"))
                     .andExpect(model().attribute("totalLearningMinutes", 100L))
                     .andExpect(model().attribute("activeTab", "learning"));
         }
@@ -98,14 +105,58 @@ class HomeControllerTest {
         @Test
         void home_withTabParam_setsActiveTab() throws Exception {
             when(learningService.getTotalMinutesByUserId(1L)).thenReturn(0L);
+            when(learningService.getLevelInfo(0L)).thenReturn(new int[]{1, 0, 100});
+            when(learningService.getThisMonthExpByUserId(1L)).thenReturn(0L);
+            when(learningService.getLastMonthExpByUserId(1L)).thenReturn(0L);
             when(learningService.getRecentRecords(1L, 10)).thenReturn(List.of());
             when(guildService.searchGuilds(null, 1L)).thenReturn(List.of());
             when(guildService.getGuildRanking()).thenReturn(List.of());
+            when(guildService.getGuildRankingMonthly()).thenReturn(List.of());
+            when(guildService.getMyGuildWorldRank(1L)).thenReturn(0);
+            when(guildService.getMyGuild(1L)).thenReturn(Optional.empty());
 
             mockMvc.perform(get("/home").param("tab", "guild")
                             .sessionAttr(LoginSuccessHandler.SESSION_ATTRIBUTE_USER, SESSION_USER))
                     .andExpect(status().isOk())
                     .andExpect(model().attribute("activeTab", "guild"));
+        }
+
+        @Test
+        void home_withRankingTypeMonthly_usesMonthlyRanking() throws Exception {
+            when(learningService.getTotalMinutesByUserId(1L)).thenReturn(0L);
+            when(learningService.getLevelInfo(0L)).thenReturn(new int[]{1, 0, 100});
+            when(learningService.getThisMonthExpByUserId(1L)).thenReturn(0L);
+            when(learningService.getLastMonthExpByUserId(1L)).thenReturn(0L);
+            when(learningService.getRecentRecords(1L, 10)).thenReturn(List.of());
+            when(guildService.searchGuilds(null, 1L)).thenReturn(List.of());
+            when(guildService.getGuildRankingMonthly()).thenReturn(List.of());
+            when(guildService.getMyGuildWorldRank(1L)).thenReturn(0);
+            when(guildService.getMyGuild(1L)).thenReturn(Optional.empty());
+
+            mockMvc.perform(get("/home").param("tab", "ranking").param("rankingType", "monthly")
+                            .sessionAttr(LoginSuccessHandler.SESSION_ATTRIBUTE_USER, SESSION_USER))
+                    .andExpect(status().isOk())
+                    .andExpect(model().attribute("rankingType", "monthly"));
+            verify(guildService).getGuildRankingMonthly();
+        }
+
+        @Test
+        void home_withRankingTypeAlltime_usesAlltimeRanking() throws Exception {
+            when(learningService.getTotalMinutesByUserId(1L)).thenReturn(0L);
+            when(learningService.getLevelInfo(0L)).thenReturn(new int[]{1, 0, 100});
+            when(learningService.getThisMonthExpByUserId(1L)).thenReturn(0L);
+            when(learningService.getLastMonthExpByUserId(1L)).thenReturn(0L);
+            when(learningService.getRecentRecords(1L, 10)).thenReturn(List.of());
+            when(guildService.searchGuilds(null, 1L)).thenReturn(List.of());
+            when(guildService.getGuildRanking()).thenReturn(List.of());
+            when(guildService.getMyGuildWorldRank(1L)).thenReturn(0);
+            when(guildService.getMyGuild(1L)).thenReturn(Optional.empty());
+
+            mockMvc.perform(get("/home").param("tab", "ranking").param("rankingType", "alltime")
+                            .sessionAttr(LoginSuccessHandler.SESSION_ATTRIBUTE_USER, SESSION_USER))
+                    .andExpect(status().isOk())
+                    .andExpect(model().attribute("rankingType", "alltime"));
+            verify(guildService).getGuildRanking();
         }
     }
 
@@ -136,6 +187,9 @@ class HomeControllerTest {
             User user = new User("u", "hash");
             user.setId(1L);
             when(userRepository.findById(1L)).thenReturn(Optional.of(user));
+            when(learningService.getTotalMinutesByUserId(1L)).thenReturn(100L, 160L);
+            when(learningService.getLevelInfo(100L)).thenReturn(new int[]{2, 0, 100});
+            when(learningService.getLevelInfo(160L)).thenReturn(new int[]{3, 60, 40});
 
             mockMvc.perform(post("/home/learning").with(csrf())
                             .sessionAttr(LoginSuccessHandler.SESSION_ATTRIBUTE_USER, SESSION_USER)
@@ -218,6 +272,31 @@ class HomeControllerTest {
     }
 
     @Nested
+    class PostToGuild {
+        @Test
+        void postToGuild_withoutSession_redirectsToIndex() throws Exception {
+            mockMvc.perform(post("/home/guild/1/post").with(csrf())
+                            .param("message", "hello"))
+                    .andExpect(status().is3xxRedirection())
+                    .andExpect(redirectedUrl("/index"));
+        }
+
+        @Test
+        void postToGuild_valid_callsServiceAndRedirects() throws Exception {
+            User user = new User("u", "hash");
+            user.setId(1L);
+            when(userRepository.findById(1L)).thenReturn(Optional.of(user));
+
+            mockMvc.perform(post("/home/guild/5/post").with(csrf())
+                            .sessionAttr(LoginSuccessHandler.SESSION_ATTRIBUTE_USER, SESSION_USER)
+                            .param("message", "今日も積み上げ完了！"))
+                    .andExpect(status().is3xxRedirection())
+                    .andExpect(redirectedUrl("/home?tab=guild"));
+            verify(guildService).postToGuild(eq(5L), eq(user), any());
+        }
+    }
+
+    @Nested
     class RegisterForm {
         @Test
         void registerForm_returnsRegisterViewWithForm() throws Exception {
@@ -270,6 +349,18 @@ class HomeControllerTest {
                     .andExpect(status().is3xxRedirection())
                     .andExpect(redirectedUrl("/index?registered=true"));
             verify(userRepository).save(any(User.class));
+        }
+
+        @Test
+        void register_whenSaveThrows_redirectsWithServerError() throws Exception {
+            when(userRepository.existsByLoginId("newuser")).thenReturn(false);
+            when(passwordEncoder.encode("pass123")).thenReturn("hashed");
+            when(userRepository.save(any(User.class))).thenThrow(new RuntimeException("DB error"));
+
+            mockMvc.perform(post("/register").with(csrf())
+                            .param("loginId", "newuser").param("password", "pass123"))
+                    .andExpect(status().is3xxRedirection())
+                    .andExpect(redirectedUrl("/register?error=server"));
         }
     }
 }

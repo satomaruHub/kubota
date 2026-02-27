@@ -1,7 +1,9 @@
 package com.hackathon.handler;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -49,6 +51,18 @@ class LoginSuccessHandlerTest {
 
         verify(session).setAttribute(eq(LoginSuccessHandler.SESSION_ATTRIBUTE_USER),
                 argThat((SessionUser su) -> su.getId().equals(1L) && "testuser".equals(su.getLoginId())));
+        verify(response).sendRedirect("/home");
+    }
+
+    @Test
+    void onAuthenticationSuccess_whenUserNotFound_redirectsWithoutSettingSession() throws Exception {
+        when(authentication.getName()).thenReturn("unknown");
+        when(userRepository.findByLoginId("unknown")).thenReturn(Optional.empty());
+        when(request.getContextPath()).thenReturn("");
+
+        loginSuccessHandler.onAuthenticationSuccess(request, response, authentication);
+
+        verify(session, never()).setAttribute(eq(LoginSuccessHandler.SESSION_ATTRIBUTE_USER), any());
         verify(response).sendRedirect("/home");
     }
 }
