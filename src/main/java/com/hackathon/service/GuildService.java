@@ -75,6 +75,12 @@ public class GuildService {
                 .sum());
     }
 
+    /**
+     * 各ギルドの合計値を算出する関数に基づき、ランキング行を構築して順位を付与する。
+     *
+     * @param totalSupplier ギルドごとの合計値（分）を返す関数
+     * @return 順位付きのランキング行リスト
+     */
     private List<GuildRankingRow> buildRanking(java.util.function.ToLongFunction<Guild> totalSupplier) {
         List<Guild> guilds = guildRepository.findAll();
         List<GuildRankingRow> rows = new ArrayList<>();
@@ -213,7 +219,7 @@ public class GuildService {
     }
 
     /**
-     * ギルドエンティティを検索結果DTOに変換する。
+     * ギルドエンティティを検索結果DTOに変換する。現在ユーザーの参加有無を付与する。
      *
      * @param g ギルド
      * @param currentUserId 現在のユーザーID（参加済み判定用、null可）

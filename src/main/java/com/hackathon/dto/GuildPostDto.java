@@ -12,7 +12,10 @@ import java.time.Instant;
 @AllArgsConstructor
 public class GuildPostDto {
 
+    /** 投稿者のログインID */
     private final String userLoginId;
+    /** 投稿本文 */
     private final String message;
+    /** 投稿日時 */
     private final Instant createdAt;
 }

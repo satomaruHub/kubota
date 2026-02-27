@@ -12,9 +12,14 @@ import java.util.List;
 @AllArgsConstructor
 public class MyGuildDto {
 
+    /** ギルドID */
     private final Long guildId;
+    /** ギルド名 */
     private final String guildName;
+    /** ギルドマスター（オーナー）のログインID */
     private final String guildMasterLoginId;
+    /** メンバー一覧（今月貢献度順） */
     private final List<GuildMemberContribution> members;
+    /** 掲示板投稿一覧（新しい順） */
     private final List<GuildPostDto> posts;
 }
