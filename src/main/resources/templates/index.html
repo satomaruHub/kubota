@@ -10,10 +10,24 @@
 
 <body>
   <div class="container">
-    <div class="auth-panel">
-      <h1>ログイン</h1>
+    <header class="header">
+      <div class="header-left">
+        <span class="app-title">学習ダッシュボード</span>
+        <span class="level-badge">ようこそ</span>
+      </div>
+    </header>
+
+    <nav class="tabs">
+      <a href="/index" class="active">ログイン</a>
+      <a href="/register">新規登録</a>
+    </nav>
+
+    <main class="panel">
+      <div class="intro-card">
+        <p>学習を記録して EXP を貯め、レベルアップ。ギルドで仲間とランキングを競おう。</p>
+      </div>
       <p th:if="${param.error}" class="login-error">ログインIDまたはパスワードが正しくありません。</p>
-      <form method="post" action="/login">
+      <form method="post" action="/login" class="auth-form">
         <input th:if="${_csrf != null}" type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
         <div class="form-group">
           <label for="loginId">ログインID</label>
@@ -23,12 +37,12 @@
           <label for="password">パスワード</label>
           <input type="password" id="password" name="password" autocomplete="current-password" placeholder="パスワードを入力" />
         </div>
-        <div class="buttons">
-          <button type="submit" class="button primary">ログイン</button>
-          <a href="/register" class="button secondary">新規登録</a>
+        <div class="main-action">
+          <button type="submit" class="btn-record">ログイン</button>
         </div>
+        <p class="register-link">アカウントをお持ちでない方は <a href="/register">新規登録</a></p>
       </form>
-    </div>
+    </main>
   </div>
 </body>
 
