@@ -30,28 +30,42 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.context.MessageSource;
 
+/**
+ * {@link HomeController} の WebMvc テスト。
+ */
 @WebMvcTest(HomeController.class)
 @org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc(addFilters = false)
 class HomeControllerTest {
 
+    /** MockMvc */
     @Autowired
     MockMvc mockMvc;
 
+    /** ユーザーリポジトリのモック */
     @MockBean
     UserRepository userRepository;
+    /** パスワードエンコーダのモック */
     @MockBean
     PasswordEncoder passwordEncoder;
+    /** メッセージソースのモック */
     @MockBean
     MessageSource messageSource;
+    /** 学習サービスのモック */
     @MockBean
     LearningService learningService;
+    /** ギルドサービスのモック */
     @MockBean
     GuildService guildService;
 
+    /** テスト用セッションユーザー */
     private static final SessionUser SESSION_USER = new SessionUser(1L, "testuser");
 
+    /** ルート (/) のテスト */
     @Nested
     class Root {
+        /**
+         * GET / は /index へリダイレクトすること。
+         */
         @Test
         void root_redirectsToIndex() throws Exception {
             mockMvc.perform(get("/"))
@@ -60,8 +74,12 @@ class HomeControllerTest {
         }
     }
 
+    /** ログイン画面 (/index) のテスト */
     @Nested
     class Index {
+        /**
+         * GET /index は index ビューを返すこと。
+         */
         @Test
         void index_returnsIndexView() throws Exception {
             mockMvc.perform(get("/index"))
@@ -70,8 +88,12 @@ class HomeControllerTest {
         }
     }
 
+    /** ホーム (/home) のテスト */
     @Nested
     class Home {
+        /**
+         * セッションなしで GET /home は /index へリダイレクトすること。
+         */
         @Test
         void home_withoutSession_redirectsToIndex() throws Exception {
             mockMvc.perform(get("/home"))
@@ -79,6 +101,9 @@ class HomeControllerTest {
                     .andExpect(redirectedUrl("/index"));
         }
 
+        /**
+         * セッションありで GET /home は home ビューを返すこと。
+         */
         @Test
         void home_withSession_returnsHomeView() throws Exception {
             when(learningService.getTotalMinutesByUserId(1L)).thenReturn(100L);
@@ -102,6 +127,9 @@ class HomeControllerTest {
                     .andExpect(model().attribute("activeTab", "learning"));
         }
 
+        /**
+         * tab パラメータを指定した場合、モデルの activeTab がその値になること。
+         */
         @Test
         void home_withTabParam_setsActiveTab() throws Exception {
             when(learningService.getTotalMinutesByUserId(1L)).thenReturn(0L);
@@ -121,6 +149,9 @@ class HomeControllerTest {
                     .andExpect(model().attribute("activeTab", "guild"));
         }
 
+        /**
+         * rankingType=monthly のとき月間ランキングが使用されること。
+         */
         @Test
         void home_withRankingTypeMonthly_usesMonthlyRanking() throws Exception {
             when(learningService.getTotalMinutesByUserId(1L)).thenReturn(0L);
@@ -140,6 +171,9 @@ class HomeControllerTest {
             verify(guildService).getGuildRankingMonthly();
         }
 
+        /**
+         * rankingType=alltime のとき全体ランキングが使用されること。
+         */
         @Test
         void home_withRankingTypeAlltime_usesAlltimeRanking() throws Exception {
             when(learningService.getTotalMinutesByUserId(1L)).thenReturn(0L);
@@ -160,8 +194,12 @@ class HomeControllerTest {
         }
     }
 
+    /** 学習記録登録 (POST /home/learning) のテスト */
     @Nested
     class RecordLearning {
+        /**
+         * セッションなしで POST /home/learning は /index へリダイレクトすること。
+         */
         @Test
         void recordLearning_withoutSession_redirectsToIndex() throws Exception {
             mockMvc.perform(post("/home/learning").with(csrf())
@@ -170,6 +208,9 @@ class HomeControllerTest {
                     .andExpect(redirectedUrl("/index"));
         }
 
+        /**
+         * バリデーションエラー時は学習記録を保存せず /home?tab=learning へリダイレクトすること。
+         */
         @Test
         void recordLearning_withValidationError_redirectsToHomeWithTab() throws Exception {
             when(userRepository.findById(1L)).thenReturn(Optional.of(new User("u", "hash")));
@@ -182,6 +223,9 @@ class HomeControllerTest {
             verify(learningService, never()).record(any(), any());
         }
 
+        /**
+         * 正常時は学習サービスを呼び出し /home?tab=learning へリダイレクトすること。
+         */
         @Test
         void recordLearning_valid_callsServiceAndRedirects() throws Exception {
             User user = new User("u", "hash");
@@ -200,8 +244,12 @@ class HomeControllerTest {
         }
     }
 
+    /** ギルド作成 (POST /home/guild/create) のテスト */
     @Nested
     class CreateGuild {
+        /**
+         * セッションなしで POST /home/guild/create は /index へリダイレクトすること。
+         */
         @Test
         void createGuild_withoutSession_redirectsToIndex() throws Exception {
             mockMvc.perform(post("/home/guild/create").with(csrf())
@@ -210,6 +258,9 @@ class HomeControllerTest {
                     .andExpect(redirectedUrl("/index"));
         }
 
+        /**
+         * バリデーションエラー時はギルドを作成せず /home?tab=guild へリダイレクトすること。
+         */
         @Test
         void createGuild_withValidationError_redirectsToHome() throws Exception {
             mockMvc.perform(post("/home/guild/create").with(csrf())
@@ -220,6 +271,9 @@ class HomeControllerTest {
             verify(guildService, never()).createGuild(any(), any());
         }
 
+        /**
+         * 同名ギルドが存在する場合はギルドを作成せず /home?tab=guild へリダイレクトすること。
+         */
         @Test
         void createGuild_duplicateName_redirectsWithError() throws Exception {
             when(guildService.existsByName("Existing")).thenReturn(true);
@@ -232,6 +286,9 @@ class HomeControllerTest {
             verify(guildService, never()).createGuild(any(), any());
         }
 
+        /**
+         * 正常時はギルドサービスを呼び出し /home?tab=guild へリダイレクトすること。
+         */
         @Test
         void createGuild_valid_callsServiceAndRedirects() throws Exception {
             User user = new User("owner", "hash");
@@ -248,8 +305,12 @@ class HomeControllerTest {
         }
     }
 
+    /** ギルド参加 (POST /home/guild/join/{id}) のテスト */
     @Nested
     class JoinGuild {
+        /**
+         * セッションなしで POST /home/guild/join/{id} は /index へリダイレクトすること。
+         */
         @Test
         void joinGuild_withoutSession_redirectsToIndex() throws Exception {
             mockMvc.perform(post("/home/guild/join/1").with(csrf()))
@@ -257,6 +318,9 @@ class HomeControllerTest {
                     .andExpect(redirectedUrl("/index"));
         }
 
+        /**
+         * 正常時はギルドサービスを呼び出し /home?tab=guild へリダイレクトすること。
+         */
         @Test
         void joinGuild_valid_callsServiceAndRedirects() throws Exception {
             User user = new User("u", "hash");
@@ -271,8 +335,12 @@ class HomeControllerTest {
         }
     }
 
+    /** ギルド投稿 (POST /home/guild/{id}/post) のテスト */
     @Nested
     class PostToGuild {
+        /**
+         * セッションなしで POST /home/guild/{id}/post は /index へリダイレクトすること。
+         */
         @Test
         void postToGuild_withoutSession_redirectsToIndex() throws Exception {
             mockMvc.perform(post("/home/guild/1/post").with(csrf())
@@ -281,6 +349,9 @@ class HomeControllerTest {
                     .andExpect(redirectedUrl("/index"));
         }
 
+        /**
+         * 正常時はギルドサービスを呼び出し /home?tab=guild へリダイレクトすること。
+         */
         @Test
         void postToGuild_valid_callsServiceAndRedirects() throws Exception {
             User user = new User("u", "hash");
@@ -296,8 +367,12 @@ class HomeControllerTest {
         }
     }
 
+    /** 登録フォーム表示 (GET /register) のテスト */
     @Nested
     class RegisterForm {
+        /**
+         * GET /register で register ビューと registerForm が返ること。
+         */
         @Test
         void registerForm_returnsRegisterViewWithForm() throws Exception {
             mockMvc.perform(get("/register"))
@@ -306,6 +381,9 @@ class HomeControllerTest {
                     .andExpect(model().attributeExists("registerForm"));
         }
 
+        /**
+         * error パラメータがある場合、モデルにエラーメッセージが設定されること。
+         */
         @Test
         void registerForm_withErrorParam_addsErrorToModel() throws Exception {
             when(messageSource.getMessage(eq("error.duplicate"), eq(null), eq("エラー"), any()))
@@ -317,8 +395,12 @@ class HomeControllerTest {
         }
     }
 
+    /** ユーザー登録 (POST /register) のテスト */
     @Nested
     class Register {
+        /**
+         * バリデーションエラー時は register ビューを返しユーザーを保存しないこと。
+         */
         @Test
         void register_withValidationError_returnsRegisterView() throws Exception {
             mockMvc.perform(post("/register").with(csrf())
@@ -328,6 +410,9 @@ class HomeControllerTest {
             verify(userRepository, never()).save(any());
         }
 
+        /**
+         * 重複ログインIDの場合は保存せず /register?error=duplicate へリダイレクトすること。
+         */
         @Test
         void register_duplicateLoginId_redirectsWithError() throws Exception {
             when(userRepository.existsByLoginId("existing")).thenReturn(true);
@@ -339,6 +424,9 @@ class HomeControllerTest {
             verify(userRepository, never()).save(any());
         }
 
+        /**
+         * 正常時はユーザーを保存し /index?registered=true へリダイレクトすること。
+         */
         @Test
         void register_valid_savesAndRedirectsToIndex() throws Exception {
             when(userRepository.existsByLoginId("newuser")).thenReturn(false);
@@ -351,6 +439,9 @@ class HomeControllerTest {
             verify(userRepository).save(any(User.class));
         }
 
+        /**
+         * 保存時に例外が発生した場合は /register?error=server へリダイレクトすること。
+         */
         @Test
         void register_whenSaveThrows_redirectsWithServerError() throws Exception {
             when(userRepository.existsByLoginId("newuser")).thenReturn(false);

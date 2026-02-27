@@ -10,14 +10,22 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.data.domain.PageRequest;
 
+/**
+ * {@link LearningRecordRepository} の Data JPA テスト。
+ */
 @DataJpaTest
 class LearningRecordRepositoryTest {
 
+    /** 学習記録リポジトリ */
     @Autowired
     LearningRecordRepository learningRecordRepository;
+    /** ユーザーリポジトリ */
     @Autowired
     UserRepository userRepository;
 
+    /**
+     * 保存した学習記録をユーザーID・記録日時降順で取得できること。
+     */
     @Test
     void saveAndFindByUserIdOrderByRecordedAtDesc() {
         User u = userRepository.save(new User("u", "hash"));
@@ -27,6 +35,9 @@ class LearningRecordRepositoryTest {
         assertThat(page).hasSize(2);
     }
 
+    /**
+     * sumMinutesByUserId がユーザーごとの合計分数を返すこと。
+     */
     @Test
     void sumMinutesByUserId_returnsTotal() {
         User u = userRepository.save(new User("u", "hash"));
@@ -36,12 +47,18 @@ class LearningRecordRepositoryTest {
         assertThat(sum).isEqualTo(75);
     }
 
+    /**
+     * 記録がない場合、sumMinutesByUserId が 0 を返すこと。
+     */
     @Test
     void sumMinutesByUserId_whenNoRecords_returnsZero() {
         User u = userRepository.save(new User("u", "hash"));
         assertThat(learningRecordRepository.sumMinutesByUserId(u.getId())).isEqualTo(0);
     }
 
+    /**
+     * sumMinutesByUserIdBetween が指定期間内の合計分数を返すこと。
+     */
     @Test
     void sumMinutesByUserIdBetween_returnsSumInRange() {
         User u = userRepository.save(new User("u", "hash"));
@@ -62,6 +79,9 @@ class LearningRecordRepositoryTest {
         assertThat(sum).isEqualTo(55);
     }
 
+    /**
+     * 指定期間に記録がない場合、sumMinutesByUserIdBetween が 0 を返すこと。
+     */
     @Test
     void sumMinutesByUserIdBetween_whenNoRecordsInRange_returnsZero() {
         User u = userRepository.save(new User("u", "hash"));
