@@ -6,7 +6,7 @@ on:
   pull_request:
     branches: ["**"]
 
-jjobs:
+jobs:
   java:
     name: Java 21 / Spring Boot
     runs-on: ubuntu-24.04
