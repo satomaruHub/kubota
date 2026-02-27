@@ -2,6 +2,7 @@ package com.hackathon.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -9,6 +10,7 @@ import com.hackathon.domain.LearningRecord;
 import com.hackathon.domain.User;
 import com.hackathon.dto.LearningRecordForm;
 import com.hackathon.repository.LearningRecordRepository;
+import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -65,5 +67,63 @@ class LearningServiceTest {
         assertThat(result.getMinutes()).isEqualTo(45);
         assertThat(result.getMemo()).isEqualTo("English");
         verify(learningRecordRepository).save(any(LearningRecord.class));
+    }
+
+    @Test
+    void getLevelInfo_whenZero_returnsLevel1() {
+        int[] result = learningService.getLevelInfo(0L);
+        assertThat(result).containsExactly(1, 0, 100);
+    }
+
+    @Test
+    void getLevelInfo_when50Exp_returnsLevel1With50ToNext() {
+        int[] result = learningService.getLevelInfo(50L);
+        assertThat(result).containsExactly(1, 50, 50);
+    }
+
+    @Test
+    void getLevelInfo_when100Exp_returnsLevel2() {
+        int[] result = learningService.getLevelInfo(100L);
+        assertThat(result).containsExactly(2, 0, 100);
+    }
+
+    @Test
+    void getLevelInfo_when250Exp_returnsLevel3With50InLevel() {
+        int[] result = learningService.getLevelInfo(250L);
+        assertThat(result).containsExactly(3, 50, 50);
+    }
+
+    @Test
+    void getThisMonthExpByUserId_returnsSumFromRepository() {
+        when(learningRecordRepository.sumMinutesByUserIdBetween(eq(1L), any(Instant.class), any(Instant.class)))
+                .thenReturn(80L);
+        long result = learningService.getThisMonthExpByUserId(1L);
+        assertThat(result).isEqualTo(80L);
+        verify(learningRecordRepository).sumMinutesByUserIdBetween(eq(1L), any(Instant.class), any(Instant.class));
+    }
+
+    @Test
+    void getLastMonthExpByUserId_returnsSumFromRepository() {
+        when(learningRecordRepository.sumMinutesByUserIdBetween(eq(1L), any(Instant.class), any(Instant.class)))
+                .thenReturn(120L);
+        long result = learningService.getLastMonthExpByUserId(1L);
+        assertThat(result).isEqualTo(120L);
+        verify(learningRecordRepository).sumMinutesByUserIdBetween(eq(1L), any(Instant.class), any(Instant.class));
+    }
+
+    @Test
+    void hasRecordedToday_whenHasMinutes_returnsTrue() {
+        when(learningRecordRepository.sumMinutesByUserIdBetween(eq(1L), any(Instant.class), any(Instant.class)))
+                .thenReturn(30L);
+        boolean result = learningService.hasRecordedToday(1L);
+        assertThat(result).isTrue();
+    }
+
+    @Test
+    void hasRecordedToday_whenNoMinutes_returnsFalse() {
+        when(learningRecordRepository.sumMinutesByUserIdBetween(eq(1L), any(Instant.class), any(Instant.class)))
+                .thenReturn(0L);
+        boolean result = learningService.hasRecordedToday(1L);
+        assertThat(result).isFalse();
     }
 }

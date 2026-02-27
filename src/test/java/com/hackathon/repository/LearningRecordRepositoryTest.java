@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.hackathon.domain.LearningRecord;
 import com.hackathon.domain.User;
+import java.time.Instant;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
@@ -39,5 +40,36 @@ class LearningRecordRepositoryTest {
     void sumMinutesByUserId_whenNoRecords_returnsZero() {
         User u = userRepository.save(new User("u", "hash"));
         assertThat(learningRecordRepository.sumMinutesByUserId(u.getId())).isEqualTo(0);
+    }
+
+    @Test
+    void sumMinutesByUserIdBetween_returnsSumInRange() {
+        User u = userRepository.save(new User("u", "hash"));
+        Instant febStart = Instant.parse("2025-02-01T00:00:00Z");
+        Instant marStart = Instant.parse("2025-03-01T00:00:00Z");
+        LearningRecord r1 = new LearningRecord(u, 20, null);
+        r1.setRecordedAt(Instant.parse("2025-02-10T12:00:00Z"));
+        LearningRecord r2 = new LearningRecord(u, 35, null);
+        r2.setRecordedAt(Instant.parse("2025-02-15T12:00:00Z"));
+        LearningRecord r3 = new LearningRecord(u, 100, null);
+        r3.setRecordedAt(Instant.parse("2025-03-05T12:00:00Z"));
+        learningRecordRepository.save(r1);
+        learningRecordRepository.save(r2);
+        learningRecordRepository.save(r3);
+
+        long sum = learningRecordRepository.sumMinutesByUserIdBetween(u.getId(), febStart, marStart);
+
+        assertThat(sum).isEqualTo(55);
+    }
+
+    @Test
+    void sumMinutesByUserIdBetween_whenNoRecordsInRange_returnsZero() {
+        User u = userRepository.save(new User("u", "hash"));
+        Instant febStart = Instant.parse("2025-02-01T00:00:00Z");
+        Instant febEnd = Instant.parse("2025-02-28T23:59:59Z");
+
+        long sum = learningRecordRepository.sumMinutesByUserIdBetween(u.getId(), febStart, febEnd);
+
+        assertThat(sum).isEqualTo(0);
     }
 }
