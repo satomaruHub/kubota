@@ -82,9 +82,15 @@ class HomeControllerTest {
         @Test
         void home_withSession_returnsHomeView() throws Exception {
             when(learningService.getTotalMinutesByUserId(1L)).thenReturn(100L);
+            when(learningService.getLevelInfo(100L)).thenReturn(new int[]{2, 0, 100});
+            when(learningService.getThisMonthExpByUserId(1L)).thenReturn(50L);
+            when(learningService.getLastMonthExpByUserId(1L)).thenReturn(30L);
             when(learningService.getRecentRecords(1L, 10)).thenReturn(List.of());
             when(guildService.searchGuilds(null, 1L)).thenReturn(List.of());
             when(guildService.getGuildRanking()).thenReturn(List.of());
+            when(guildService.getGuildRankingMonthly()).thenReturn(List.of());
+            when(guildService.getMyGuildWorldRank(1L)).thenReturn(0);
+            when(guildService.getMyGuild(1L)).thenReturn(Optional.empty());
 
             mockMvc.perform(get("/home")
                             .sessionAttr(LoginSuccessHandler.SESSION_ATTRIBUTE_USER, SESSION_USER))
@@ -98,9 +104,15 @@ class HomeControllerTest {
         @Test
         void home_withTabParam_setsActiveTab() throws Exception {
             when(learningService.getTotalMinutesByUserId(1L)).thenReturn(0L);
+            when(learningService.getLevelInfo(0L)).thenReturn(new int[]{1, 0, 100});
+            when(learningService.getThisMonthExpByUserId(1L)).thenReturn(0L);
+            when(learningService.getLastMonthExpByUserId(1L)).thenReturn(0L);
             when(learningService.getRecentRecords(1L, 10)).thenReturn(List.of());
             when(guildService.searchGuilds(null, 1L)).thenReturn(List.of());
             when(guildService.getGuildRanking()).thenReturn(List.of());
+            when(guildService.getGuildRankingMonthly()).thenReturn(List.of());
+            when(guildService.getMyGuildWorldRank(1L)).thenReturn(0);
+            when(guildService.getMyGuild(1L)).thenReturn(Optional.empty());
 
             mockMvc.perform(get("/home").param("tab", "guild")
                             .sessionAttr(LoginSuccessHandler.SESSION_ATTRIBUTE_USER, SESSION_USER))
@@ -136,6 +148,9 @@ class HomeControllerTest {
             User user = new User("u", "hash");
             user.setId(1L);
             when(userRepository.findById(1L)).thenReturn(Optional.of(user));
+            when(learningService.getTotalMinutesByUserId(1L)).thenReturn(100L, 160L);
+            when(learningService.getLevelInfo(100L)).thenReturn(new int[]{2, 0, 100});
+            when(learningService.getLevelInfo(160L)).thenReturn(new int[]{3, 60, 40});
 
             mockMvc.perform(post("/home/learning").with(csrf())
                             .sessionAttr(LoginSuccessHandler.SESSION_ATTRIBUTE_USER, SESSION_USER)

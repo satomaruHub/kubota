@@ -13,6 +13,7 @@ import com.hackathon.dto.GuildForm;
 import com.hackathon.dto.GuildRankingRow;
 import com.hackathon.dto.GuildSearchResult;
 import com.hackathon.repository.GuildMemberRepository;
+import com.hackathon.repository.GuildPostRepository;
 import com.hackathon.repository.GuildRepository;
 import com.hackathon.repository.LearningRecordRepository;
 import java.util.List;
@@ -31,7 +32,11 @@ class GuildServiceTest {
     @Mock
     GuildMemberRepository guildMemberRepository;
     @Mock
+    GuildPostRepository guildPostRepository;
+    @Mock
     LearningRecordRepository learningRecordRepository;
+    @Mock
+    LearningService learningService;
 
     @InjectMocks
     GuildService guildService;

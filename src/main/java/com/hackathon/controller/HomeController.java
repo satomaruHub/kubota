@@ -3,6 +3,7 @@ package com.hackathon.controller;
 import com.hackathon.domain.LearningRecord;
 import com.hackathon.domain.User;
 import com.hackathon.handler.LoginSuccessHandler;
+import com.hackathon.dto.DashboardStats;
 import com.hackathon.dto.GuildForm;
 import com.hackathon.dto.LearningRecordForm;
 import com.hackathon.dto.RegisterForm;
@@ -26,6 +27,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.SessionAttribute;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.List;
 import java.util.Locale;
 
@@ -86,6 +89,7 @@ public class HomeController {
             @SessionAttribute(name = LoginSuccessHandler.SESSION_ATTRIBUTE_USER, required = false) SessionUser sessionUser,
             @RequestParam(name = "tab", required = false, defaultValue = "learning") String tab,
             @RequestParam(name = "guildQuery", required = false) String guildQuery,
+            @RequestParam(name = "rankingType", required = false, defaultValue = "monthly") String rankingType,
             Model model) {
         if (sessionUser == null) {
             return "redirect:/index";
@@ -93,6 +97,16 @@ public class HomeController {
         model.addAttribute("sessionUser", sessionUser);
         long totalMinutes = learningService.getTotalMinutesByUserId(sessionUser.getId());
         model.addAttribute("totalLearningMinutes", totalMinutes);
+
+        int[] levelInfo = learningService.getLevelInfo(totalMinutes);
+        long thisMonthExp = learningService.getThisMonthExpByUserId(sessionUser.getId());
+        long lastMonthExp = learningService.getLastMonthExpByUserId(sessionUser.getId());
+        int daysLeft = YearMonth.now().lengthOfMonth() - LocalDate.now().getDayOfMonth();
+        int guildWorldRank = guildService.getMyGuildWorldRank(sessionUser.getId());
+        model.addAttribute("dashboardStats", new DashboardStats(
+                levelInfo[0], levelInfo[1], levelInfo[2],
+                thisMonthExp, lastMonthExp, daysLeft, guildWorldRank));
+
         model.addAttribute("activeTab", tab);
 
         List<LearningRecord> recentRecords = learningService.getRecentRecords(sessionUser.getId(), 10);
@@ -106,8 +120,12 @@ public class HomeController {
         }
         model.addAttribute("guildSearchResults", guildService.searchGuilds(guildQuery, sessionUser.getId()));
         model.addAttribute("guildQuery", guildQuery != null ? guildQuery : "");
+        model.addAttribute("myGuild", guildService.getMyGuild(sessionUser.getId()).orElse(null));
 
-        model.addAttribute("guildRanking", guildService.getGuildRanking());
+        boolean useMonthlyRanking = "monthly".equalsIgnoreCase(rankingType);
+        model.addAttribute("rankingType", rankingType);
+        model.addAttribute("guildRanking", useMonthlyRanking ? guildService.getGuildRankingMonthly() : guildService.getGuildRanking());
+        model.addAttribute("myGuildId", guildService.getMyGuild(sessionUser.getId()).map(g -> g.getGuildId()).orElse(null));
 
         return "home";
     }
@@ -137,7 +155,19 @@ public class HomeController {
             return "redirect:/home";
         }
         User user = userRepository.findById(sessionUser.getId()).orElseThrow();
+        long totalBefore = learningService.getTotalMinutesByUserId(user.getId());
+        int[] levelBefore = learningService.getLevelInfo(totalBefore);
         learningService.record(user, form);
+        long totalAfter = learningService.getTotalMinutesByUserId(user.getId());
+        int[] levelAfter = learningService.getLevelInfo(totalAfter);
+        int addedExp = form.getMinutes();
+        boolean levelUp = levelAfter != null && levelBefore != null && levelAfter[0] > levelBefore[0];
+        redirectAttributes.addFlashAttribute("recordedExp", addedExp);
+        redirectAttributes.addFlashAttribute("levelUp", levelUp);
+        if (levelUp && levelAfter != null) {
+            redirectAttributes.addFlashAttribute("newLevel", levelAfter[0]);
+            redirectAttributes.addFlashAttribute("expToNextLevel", levelAfter[2]);
+        }
         redirectAttributes.addAttribute("tab", "learning");
         return "redirect:/home";
     }
@@ -196,6 +226,30 @@ public class HomeController {
         }
         User user = userRepository.findById(sessionUser.getId()).orElseThrow();
         guildService.joinGuild(guildId, user);
+        redirectAttributes.addAttribute("tab", "guild");
+        return "redirect:/home";
+    }
+
+    /**
+     * ギルド掲示板に投稿する。
+     *
+     * @param sessionUser セッションのユーザー
+     * @param guildId ギルドID
+     * @param message 投稿本文
+     * @param redirectAttributes リダイレクト用属性
+     * @return リダイレクト先
+     */
+    @PostMapping("/home/guild/{guildId}/post")
+    public String postToGuild(
+            @SessionAttribute(name = LoginSuccessHandler.SESSION_ATTRIBUTE_USER, required = false) SessionUser sessionUser,
+            @PathVariable Long guildId,
+            @RequestParam(name = "message", required = false) String message,
+            RedirectAttributes redirectAttributes) {
+        if (sessionUser == null) {
+            return "redirect:/index";
+        }
+        User user = userRepository.findById(sessionUser.getId()).orElseThrow();
+        guildService.postToGuild(guildId, user, message);
         redirectAttributes.addAttribute("tab", "guild");
         return "redirect:/home";
     }

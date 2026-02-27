@@ -5,6 +5,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.Instant;
 import java.util.List;
 
 /**
@@ -29,4 +30,15 @@ public interface LearningRecordRepository extends JpaRepository<LearningRecord, 
      */
     @Query("SELECT COALESCE(SUM(r.minutes), 0) FROM LearningRecord r WHERE r.user.id = :userId")
     long sumMinutesByUserId(@Param("userId") Long userId);
+
+    /**
+     * 指定ユーザーの指定期間内の学習時間合計（分）を返す。
+     *
+     * @param userId ユーザーID
+     * @param from 開始日時（以上）
+     * @param to 終了日時（未満）
+     * @return 合計学習時間（分）
+     */
+    @Query("SELECT COALESCE(SUM(r.minutes), 0) FROM LearningRecord r WHERE r.user.id = :userId AND r.recordedAt >= :from AND r.recordedAt < :to")
+    long sumMinutesByUserIdBetween(@Param("userId") Long userId, @Param("from") Instant from, @Param("to") Instant to);
 }

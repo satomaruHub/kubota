@@ -3,160 +3,333 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ホーム</title>
+    <title>ホーム - ダッシュボード</title>
     <style>
       * { box-sizing: border-box; }
-      body { font-family: 'Segoe UI', sans-serif; margin: 0; padding: 1rem; background: #f5f5f5; }
-      .header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; padding: 0.75rem; background: #fff; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
-      .total-time { font-size: 1.25rem; font-weight: 600; color: #1a73e8; }
-      .button { display: inline-block; padding: 0.5rem 1rem; background: #666; color: white; text-decoration: none; border-radius: 4px; border: none; cursor: pointer; font-size: 1rem; }
-      .button.primary { background: #1a73e8; }
-      .tabs { display: flex; gap: 0; margin-bottom: 0; background: #fff; border-radius: 8px 8px 0 0; box-shadow: 0 1px 0 rgba(0,0,0,0.08); overflow: hidden; }
-      .tabs a { padding: 0.75rem 1.25rem; text-decoration: none; color: #5f6368; font-weight: 500; border-bottom: 3px solid transparent; }
-      .tabs a:hover { background: #f8f9fa; color: #1a73e8; }
-      .tabs a.active { color: #1a73e8; border-bottom-color: #1a73e8; background: #fff; }
-      .panel { background: #fff; padding: 1.25rem; border-radius: 0 0 8px 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-top: 0; }
-      .form-group { margin-bottom: 1rem; }
-      .form-group label { display: block; margin-bottom: 0.25rem; font-weight: 500; color: #333; }
-      .form-group input, .form-group textarea { width: 100%; max-width: 20rem; padding: 0.5rem; border: 1px solid #dadce0; border-radius: 4px; font-size: 1rem; }
-      .form-group textarea { min-height: 4rem; resize: vertical; }
-      .error { color: #d93025; font-size: 0.875rem; margin-top: 0.25rem; }
-      table { width: 100%; border-collapse: collapse; }
-      th, td { padding: 0.5rem 0.75rem; text-align: left; border-bottom: 1px solid #eee; }
-      th { background: #f8f9fa; font-weight: 600; color: #333; }
-      .rank-1 { color: #f9ab00; font-weight: 700; }
-      .rank-2 { color: #5f6368; font-weight: 600; }
+      body { font-family: 'Segoe UI', 'Hiragino Sans', sans-serif; margin: 0; padding: 0; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); min-height: 100vh; color: #e8e8e8; }
+      .container { max-width: 720px; margin: 0 auto; padding: 1rem; }
+
+      /* ヘッダー: ユーザー名・Level・ゲージ */
+      .header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem; padding: 1rem; background: rgba(255,255,255,0.08); border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); }
+      .header-left { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+      .user-name { font-size: 1.1rem; font-weight: 600; }
+      .level-badge { background: linear-gradient(90deg, #e94560, #ff6b6b); color: #fff; padding: 0.25rem 0.6rem; border-radius: 20px; font-weight: 700; font-size: 0.95rem; }
+      .level-gauge-wrap { flex: 1; min-width: 120px; max-width: 200px; }
+      .level-gauge-label { font-size: 0.75rem; color: #a0a0a0; margin-bottom: 0.2rem; }
+      .level-gauge { height: 8px; background: rgba(255,255,255,0.15); border-radius: 4px; overflow: hidden; }
+      .level-gauge-fill { height: 100%; background: linear-gradient(90deg, #e94560, #ff6b6b); border-radius: 4px; transition: width 0.3s ease; }
+      .header .button { padding: 0.4rem 0.8rem; background: rgba(255,255,255,0.15); color: #fff; text-decoration: none; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); font-size: 0.9rem; cursor: pointer; }
+      .header .button:hover { background: rgba(255,255,255,0.25); }
+
+      /* メインアクション: 学習を記録する */
+      .main-action { text-align: center; margin: 1.5rem 0; }
+      .btn-record { display: inline-block; padding: 1rem 2.5rem; font-size: 1.25rem; font-weight: 700; background: linear-gradient(135deg, #e94560, #ff6b6b); color: #fff; border: none; border-radius: 12px; cursor: pointer; box-shadow: 0 4px 20px rgba(233,69,96,0.4); transition: transform 0.15s, box-shadow 0.15s; }
+      .btn-record:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(233,69,96,0.5); }
+
+      /* 今月のスタッツ */
+      .stats-card { background: rgba(255,255,255,0.08); border-radius: 12px; padding: 1rem 1.25rem; margin-bottom: 1rem; border: 1px solid rgba(255,255,255,0.1); }
+      .stats-card h3 { margin: 0 0 0.5rem 0; font-size: 0.9rem; color: #a0a0a0; font-weight: 600; }
+      .stats-row { display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: baseline; }
+      .stats-item { font-size: 1.1rem; }
+      .stats-item strong { color: #ff6b6b; font-size: 1.4rem; }
+      .stats-compare { font-size: 0.9rem; color: #a0a0a0; }
+      .stats-compare.up { color: #4ade80; }
+      .stats-compare.down { color: #f87171; }
+      .countdown { font-size: 1rem; color: #fbbf24; font-weight: 600; }
+
+      /* ギルド速報 */
+      .guild-quick { background: linear-gradient(135deg, rgba(233,69,96,0.2), rgba(255,107,107,0.15)); border-radius: 12px; padding: 0.75rem 1rem; margin-bottom: 1rem; border: 1px solid rgba(233,69,96,0.3); text-align: center; }
+      .guild-quick p { margin: 0; font-size: 0.95rem; }
+      .guild-quick .rank { font-weight: 700; color: #ff6b6b; font-size: 1.1rem; }
+      .guild-quick.none { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.1); }
+      .guild-quick.none .rank { color: #a0a0a0; }
+
+      /* タブ */
+      .tabs { display: flex; gap: 0; margin-bottom: 0; background: rgba(255,255,255,0.06); border-radius: 12px 12px 0 0; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); border-bottom: none; }
+      .tabs a { padding: 0.75rem 1.25rem; text-decoration: none; color: #a0a0a0; font-weight: 500; flex: 1; text-align: center; }
+      .tabs a:hover { background: rgba(255,255,255,0.08); color: #fff; }
+      .tabs a.active { color: #ff6b6b; background: rgba(255,255,255,0.08); }
+
+      .panel { background: rgba(255,255,255,0.06); padding: 1.25rem; border-radius: 0 0 12px 12px; border: 1px solid rgba(255,255,255,0.1); border-top: none; margin-top: 0; }
+
+      /* モーダル */
+      .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 100; align-items: center; justify-content: center; padding: 1rem; }
+      .modal-overlay.show { display: flex; }
+      .modal { background: linear-gradient(180deg, #1a1a2e, #16213e); border-radius: 16px; padding: 1.5rem; max-width: 360px; width: 100%; border: 1px solid rgba(255,255,255,0.15); box-shadow: 0 20px 60px rgba(0,0,0,0.4); }
+      .modal h2 { margin: 0 0 1rem 0; font-size: 1.2rem; text-align: center; }
+      .modal .form-group { margin-bottom: 1rem; }
+      .modal .form-group label { display: block; margin-bottom: 0.35rem; font-weight: 500; color: #c0c0c0; }
+      .modal .form-group input { width: 100%; padding: 0.65rem; border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; background: rgba(255,255,255,0.08); color: #fff; font-size: 1.1rem; }
+      .modal .form-group input::placeholder { color: #808080; }
+      .modal .error { color: #f87171; font-size: 0.85rem; margin-top: 0.25rem; }
+      .modal-actions { display: flex; gap: 0.75rem; margin-top: 1.25rem; }
+      .modal-actions button { flex: 1; padding: 0.65rem; border-radius: 8px; font-size: 1rem; cursor: pointer; border: none; font-weight: 600; }
+      .modal-actions .btn-submit { background: linear-gradient(135deg, #e94560, #ff6b6b); color: #fff; }
+      .modal-actions .btn-cancel { background: rgba(255,255,255,0.15); color: #e8e8e8; }
+      .modal-close { position: absolute; top: 0.5rem; right: 0.5rem; background: none; border: none; color: #a0a0a0; font-size: 1.5rem; cursor: pointer; line-height: 1; padding: 0.25rem; }
+
+      /* EXP GET 演出 */
+      .exp-toast { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: linear-gradient(135deg, #e94560, #ff6b6b); color: #fff; padding: 1.5rem 2rem; border-radius: 16px; font-size: 1.5rem; font-weight: 700; z-index: 200; box-shadow: 0 10px 40px rgba(233,69,96,0.5); animation: popIn 0.4s ease; }
+      .levelup-toast { font-size: 1.8rem; margin-top: 0.5rem; display: block; }
+      .levelup-sub { font-size: 0.9rem; font-weight: 500; opacity: 0.95; margin-top: 0.25rem; }
+      @keyframes popIn { 0% { opacity: 0; transform: translate(-50%, -50%) scale(0.8); } 100% { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+
+      /* ギルドハブ */
+      .guild-hub .guild-info { margin-bottom: 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,0.1); }
+      .guild-hub .guild-name { font-size: 1.25rem; font-weight: 700; color: #fff; margin-bottom: 0.25rem; }
+      .guild-hub .guild-master { font-size: 0.9rem; color: #a0a0a0; }
+      .guild-hub h4 { font-size: 0.95rem; color: #c0c0c0; margin: 1rem 0 0.5rem 0; }
+      .member-list { list-style: none; padding: 0; margin: 0; }
+      .member-list li { display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+      .member-list .status { font-size: 0.8rem; padding: 0.2rem 0.5rem; border-radius: 4px; background: rgba(74,222,128,0.2); color: #4ade80; }
+      .member-list .status.learning { background: rgba(251,191,36,0.2); color: #fbbf24; }
+      .bulletin { background: rgba(0,0,0,0.2); border-radius: 8px; padding: 0.75rem; max-height: 200px; overflow-y: auto; margin-bottom: 0.75rem; }
+      .bulletin-item { font-size: 0.9rem; padding: 0.35rem 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+      .bulletin-item:last-child { border-bottom: none; }
+      .bulletin-item .author { color: #a0a0a0; margin-right: 0.5rem; }
+      .bulletin-post { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
+      .bulletin-post input { flex: 1; padding: 0.5rem; border: 1px solid rgba(255,255,255,0.2); border-radius: 6px; background: rgba(255,255,255,0.08); color: #fff; }
+      .bulletin-post button { padding: 0.5rem 1rem; background: #e94560; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; }
+
+      /* ランキング */
+      .ranking-tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+      .ranking-tabs a { padding: 0.5rem 1rem; border-radius: 8px; background: rgba(255,255,255,0.08); color: #a0a0a0; text-decoration: none; font-weight: 500; }
+      .ranking-tabs a.active { background: rgba(233,69,96,0.3); color: #ff6b6b; }
+      .rank-table { width: 100%; border-collapse: collapse; }
+      .rank-table th, .rank-table td { padding: 0.6rem 0.75rem; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.08); }
+      .rank-table th { color: #a0a0a0; font-weight: 600; font-size: 0.9rem; }
+      .rank-table tr.my-guild { background: rgba(233,69,96,0.15); border-left: 3px solid #e94560; }
+      .rank-1 { color: #fbbf24; font-weight: 700; }
+      .rank-2 { color: #a0a0a0; font-weight: 600; }
       .rank-3 { color: #cd7f32; font-weight: 600; }
+      .empty { color: #80868b; padding: 1rem 0; text-align: center; }
+
+      /* ギルド作成・検索（未所属時） */
+      .form-group { margin-bottom: 1rem; }
+      .form-group label { display: block; margin-bottom: 0.25rem; font-weight: 500; color: #c0c0c0; }
+      .form-group input, .form-group textarea { width: 100%; max-width: 20rem; padding: 0.5rem; border: 1px solid rgba(255,255,255,0.2); border-radius: 6px; background: rgba(255,255,255,0.08); color: #fff; }
+      .form-group textarea { min-height: 4rem; resize: vertical; }
+      .button { display: inline-block; padding: 0.5rem 1rem; background: rgba(255,255,255,0.15); color: #fff; text-decoration: none; border-radius: 6px; border: 1px solid rgba(255,255,255,0.2); cursor: pointer; font-size: 1rem; }
+      .button.primary { background: linear-gradient(135deg, #e94560, #ff6b6b); border: none; }
       .guild-search { margin-bottom: 1rem; display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
-      .guild-search input { flex: 1; min-width: 12rem; padding: 0.5rem; border: 1px solid #dadce0; border-radius: 4px; }
+      .guild-search input { flex: 1; min-width: 12rem; padding: 0.5rem; border: 1px solid rgba(255,255,255,0.2); border-radius: 6px; background: rgba(255,255,255,0.08); color: #fff; }
       .guild-list { margin-top: 1rem; }
-      .guild-item { padding: 0.75rem; border: 1px solid #eee; border-radius: 6px; margin-bottom: 0.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+      .guild-item { padding: 0.75rem; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; margin-bottom: 0.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
       .guild-item .name { font-weight: 600; }
-      .guild-item .desc { color: #5f6368; font-size: 0.9rem; margin-top: 0.25rem; }
-      .guild-item .owner { font-size: 0.85rem; color: #80868b; }
-      .badge { display: inline-block; padding: 0.2rem 0.5rem; background: #e8f0fe; color: #1a73e8; border-radius: 4px; font-size: 0.8rem; }
-      .empty { color: #80868b; padding: 1rem 0; }
+      .guild-item .desc { color: #a0a0a0; font-size: 0.9rem; margin-top: 0.25rem; }
+      .badge { display: inline-block; padding: 0.2rem 0.5rem; background: rgba(233,69,96,0.3); color: #ff6b6b; border-radius: 4px; font-size: 0.8rem; }
     </style>
   </head>
   <body>
-    <header class="header">
-      <div>
-        <p th:if="${sessionUser}" th:text="'ようこそ、' + ${sessionUser.loginId} + ' さん'"></p>
-        <p class="total-time" th:if="${sessionUser}">
-          学習総時間: <span th:text="${totalLearningMinutes}">0</span> 分
-          <span th:if="${totalLearningMinutes >= 60}" th:with="h=${totalLearningMinutes / 60}, m=${totalLearningMinutes % 60}">
-            (<span th:text="${h + ' 時間 ' + m + ' 分'}"></span>)
-          </span>
-        </p>
-      </div>
-      <a href="/logout" class="button" role="button">ログアウト</a>
-    </header>
-
-    <nav class="tabs">
-      <a th:href="@{/home(tab='learning')}" th:classappend="${activeTab == 'learning'} ? 'active' : ''">学習記録</a>
-      <a th:href="@{/home(tab='guild', guildQuery=${guildQuery})}" th:classappend="${activeTab == 'guild'} ? 'active' : ''">ギルド</a>
-      <a th:href="@{/home(tab='ranking')}" th:classappend="${activeTab == 'ranking'} ? 'active' : ''">ランキング</a>
-    </nav>
-
-    <main class="panel">
-      <!-- 学習記録タブ -->
-      <section th:if="${activeTab == 'learning'}">
-        <h2>学習時間を記録</h2>
-        <form th:action="@{/home/learning}" th:object="${learningRecordForm}" method="post">
-          <div class="form-group">
-            <label for="minutes">学習時間（分）</label>
-            <input type="number" id="minutes" th:field="*{minutes}" min="1" placeholder="例: 60" />
-            <p class="error" th:if="${#fields.hasErrors('minutes')}" th:errors="*{minutes}"></p>
-          </div>
-          <div class="form-group">
-            <label for="memo">メモ（任意）</label>
-            <textarea id="memo" th:field="*{memo}" placeholder="例: 英語の単語帳"></textarea>
-          </div>
-          <button type="submit" class="button primary">記録する</button>
-        </form>
-
-        <h3 style="margin-top: 1.5rem;">直近の記録</h3>
-        <div th:if="${#lists.isEmpty(recentRecords)}" class="empty">まだ記録がありません。</div>
-        <table th:if="${!#lists.isEmpty(recentRecords)}">
-          <thead>
-            <tr>
-              <th>日時</th>
-              <th>分数</th>
-              <th>メモ</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr th:each="r : ${recentRecords}">
-              <td th:text="${#temporals.format(r.recordedAt, 'yyyy/MM/dd HH:mm')}"></td>
-              <td th:text="${r.minutes} + ' 分'"></td>
-              <td th:text="${r.memo != null} ? ${r.memo} : '-'"></td>
-            </tr>
-          </tbody>
-        </table>
-      </section>
-
-      <!-- ギルドタブ -->
-      <section th:if="${activeTab == 'guild'}">
-        <h2>ギルドを作成</h2>
-        <form th:action="@{/home/guild/create}" th:object="${guildForm}" method="post">
-          <div class="form-group">
-            <label for="guildName">ギルド名</label>
-            <input type="text" id="guildName" th:field="*{name}" placeholder="例: 朝活部" />
-            <p class="error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></p>
-          </div>
-          <div class="form-group">
-            <label for="guildDesc">説明（任意）</label>
-            <textarea id="guildDesc" th:field="*{description}" placeholder="ギルドの説明"></textarea>
-          </div>
-          <p class="error" th:if="${guildError}" th:text="${guildError}"></p>
-          <button type="submit" class="button primary">作成する</button>
-        </form>
-
-        <h3 style="margin-top: 1.5rem;">ギルドを検索・参加</h3>
-        <form th:action="@{/home}" method="get" class="guild-search">
-          <input type="hidden" name="tab" value="guild" />
-          <input type="search" name="guildQuery" th:value="${guildQuery}" placeholder="ギルド名で検索" />
-          <button type="submit" class="button">検索</button>
-        </form>
-        <div class="guild-list">
-          <div th:if="${#lists.isEmpty(guildSearchResults)}" class="empty">ギルドがありません。上で作成するか、検索してみてください。</div>
-          <div th:each="g : ${guildSearchResults}" class="guild-item">
-            <div>
-              <span class="name" th:text="${g.name}"></span>
-              <span th:if="${g.joined}" class="badge">参加中</span>
-              <p class="desc" th:if="${g.description}" th:text="${g.description}"></p>
-              <p class="owner" th:text="'オーナー: ' + ${g.ownerLoginId}"></p>
+    <div class="container">
+      <header class="header">
+        <div class="header-left">
+          <span class="user-name" th:text="${sessionUser.loginId + ' さん'}">ユーザー名</span>
+          <span class="level-badge" th:text="'Lv.' + ${dashboardStats.level}">Lv.1</span>
+          <div class="level-gauge-wrap" th:if="${dashboardStats}">
+            <div class="level-gauge-label">次のレベルまで</div>
+            <div class="level-gauge">
+              <div class="level-gauge-fill" th:with="total=${dashboardStats.expInCurrentLevel + dashboardStats.expToNextLevel}, pct=${total > 0 ? (dashboardStats.expInCurrentLevel * 100 / total) : 0}" th:style="'width: ' + ${pct} + '%'"></div>
             </div>
-            <form th:if="${!g.joined}" th:action="@{/home/guild/join/{id}(id=${g.id})}" method="post" style="margin: 0;">
-              <button type="submit" class="button primary">参加する</button>
-            </form>
           </div>
+        </div>
+        <a href="/logout" class="button">ログアウト</a>
+      </header>
+
+      <!-- ダッシュボード（学習タブのメイン） -->
+      <section th:if="${activeTab == 'learning'}">
+        <div class="main-action">
+          <button type="button" class="btn-record" id="openRecordModal">学習を記録する</button>
+        </div>
+        <div class="stats-card">
+          <h3>今月のスタッツ</h3>
+          <div class="stats-row">
+            <span class="stats-item">今月の獲得EXP: <strong th:text="${dashboardStats.thisMonthExp}">0</strong> EXP</span>
+            <span class="stats-compare" th:classappend="${dashboardStats.thisMonthExp >= dashboardStats.lastMonthExp} ? 'up' : 'down'" th:if="${dashboardStats.lastMonthExp > 0}">
+              先月比: <span th:text="${dashboardStats.thisMonthExp - dashboardStats.lastMonthExp}">0</span> EXP
+            </span>
+            <span class="stats-compare" th:if="${dashboardStats.lastMonthExp == 0}">先月は記録なし</span>
+            <span class="countdown">今月あと <span th:text="${dashboardStats.daysLeftInMonth}">0</span> 日</span>
+          </div>
+        </div>
+        <div class="guild-quick" th:classappend="${dashboardStats.guildWorldRank == 0} ? 'none' : ''">
+          <p th:if="${dashboardStats.guildWorldRank > 0}">現在、所属ギルドは世界ランキング <span class="rank" th:text="${dashboardStats.guildWorldRank}">0</span> 位！</p>
+          <p th:if="${dashboardStats.guildWorldRank == 0}">ギルドに参加するとランキングに参加できます。</p>
         </div>
       </section>
 
-      <!-- ランキングタブ -->
-      <section th:if="${activeTab == 'ranking'}">
-        <h2>ギルドランキング</h2>
-        <p class="empty" th:if="${#lists.isEmpty(guildRanking)}">まだギルドがありません。ギルドタブで作成しましょう。</p>
-        <table th:if="${!#lists.isEmpty(guildRanking)}">
-          <thead>
-            <tr>
-              <th>順位</th>
-              <th>ギルド名</th>
-              <th>合計学習時間（分）</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr th:each="row : ${guildRanking}">
-              <td>
-                <span th:classappend="${(row.rank == 1) ? 'rank-1' : ((row.rank == 2) ? 'rank-2' : ((row.rank == 3) ? 'rank-3' : ''))}" th:text="${row.rank}"></span>
-              </td>
-              <td th:text="${row.guildName}"></td>
-              <td th:text="${row.totalMinutes} + ' 分'"></td>
-            </tr>
-          </tbody>
-        </table>
-      </section>
-    </main>
+      <nav class="tabs">
+        <a th:href="@{/home(tab='learning')}" th:classappend="${activeTab == 'learning'} ? 'active' : ''">ホーム</a>
+        <a th:href="@{/home(tab='guild', guildQuery=${guildQuery})}" th:classappend="${activeTab == 'guild'} ? 'active' : ''">ギルド</a>
+        <a th:href="@{/home(tab='ranking', rankingType=${rankingType})}" th:classappend="${activeTab == 'ranking'} ? 'active' : ''">ランキング</a>
+      </nav>
+
+      <main class="panel">
+        <!-- ギルドタブ: ハブ or 作成・検索 -->
+        <section th:if="${activeTab == 'guild'}">
+          <div th:if="${myGuild != null}" class="guild-hub">
+            <div class="guild-info">
+              <div class="guild-name" th:text="${myGuild.guildName}">ギルド名</div>
+              <div class="guild-master" th:text="'ギルドマスター: ' + ${myGuild.guildMasterLoginId}">マスター名</div>
+            </div>
+            <h4>メンバー（今月の貢献度順）</h4>
+            <ul class="member-list">
+              <li th:each="m : ${myGuild.members}">
+                <span><span th:text="${m.loginId}">id</span> — 今月 <span th:text="${m.monthlyExp}">0</span> EXP</span>
+                <span class="status" th:classappend="${m.status == '本日完了'} ? '' : 'learning'" th:text="${m.status}">学習中</span>
+              </li>
+            </ul>
+            <h4>ギルド掲示板</h4>
+            <div class="bulletin">
+              <div th:each="p : ${myGuild.posts}" class="bulletin-item">
+                <span class="author" th:text="${p.userLoginId} + ':'">user:</span>
+                <span th:text="${p.message}">メッセージ</span>
+              </div>
+              <div th:if="${#lists.isEmpty(myGuild.posts)}" class="empty">まだ投稿がありません。励ましの一言を残そう！</div>
+            </div>
+            <form th:action="@{/home/guild/{gid}/post(gid=${myGuild.guildId})}" method="post" class="bulletin-post">
+              <input th:if="${_csrf != null}" type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+              <input type="text" name="message" placeholder="今日も積み上げ完了！" maxlength="500" />
+              <button type="submit" class="button primary">投稿</button>
+            </form>
+          </div>
+          <div th:if="${myGuild == null}">
+            <h2>ギルドを作成</h2>
+            <form th:action="@{/home/guild/create}" th:object="${guildForm}" method="post">
+              <input th:if="${_csrf != null}" type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+              <div class="form-group">
+                <label for="guildName">ギルド名</label>
+                <input type="text" id="guildName" th:field="*{name}" placeholder="例: 朝活部" />
+                <p class="error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></p>
+              </div>
+              <div class="form-group">
+                <label for="guildDesc">説明（任意）</label>
+                <textarea id="guildDesc" th:field="*{description}" placeholder="ギルドの説明"></textarea>
+              </div>
+              <p class="error" th:if="${guildError}" th:text="${guildError}"></p>
+              <button type="submit" class="button primary">作成する</button>
+            </form>
+            <h3 style="margin-top: 1.5rem;">ギルドを検索・参加</h3>
+            <form th:action="@{/home}" method="get" class="guild-search">
+              <input type="hidden" name="tab" value="guild" />
+              <input type="search" name="guildQuery" th:value="${guildQuery}" placeholder="ギルド名で検索" />
+              <button type="submit" class="button">検索</button>
+            </form>
+            <div class="guild-list">
+              <div th:if="${#lists.isEmpty(guildSearchResults)}" class="empty">ギルドがありません。上で作成するか、検索してみてください。</div>
+              <div th:each="g : ${guildSearchResults}" class="guild-item">
+                <div>
+                  <span class="name" th:text="${g.name}"></span>
+                  <span th:if="${g.joined}" class="badge">参加中</span>
+                  <p class="desc" th:if="${g.description}" th:text="${g.description}"></p>
+                  <p class="guild-master" th:text="'オーナー: ' + ${g.ownerLoginId}"></p>
+                </div>
+                <form th:if="${!g.joined}" th:action="@{/home/guild/join/{id}(id=${g.id})}" method="post" style="margin: 0;">
+                  <input th:if="${_csrf != null}" type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                  <button type="submit" class="button primary">参加する</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ランキングタブ -->
+        <section th:if="${activeTab == 'ranking'}">
+          <h2>ワールドランキング</h2>
+          <div class="ranking-tabs">
+            <a th:href="@{/home(tab='ranking', rankingType='monthly')}" th:classappend="${rankingType == 'monthly'} ? 'active' : ''">今月のランキング</a>
+            <a th:href="@{/home(tab='ranking', rankingType='alltime')}" th:classappend="${rankingType == 'alltime'} ? 'active' : ''">歴代（累計）ランキング</a>
+          </div>
+          <p class="empty" th:if="${#lists.isEmpty(guildRanking)}">まだギルドがありません。ギルドタブで作成しましょう。</p>
+          <table class="rank-table" th:if="${!#lists.isEmpty(guildRanking)}">
+            <thead>
+              <tr>
+                <th>順位</th>
+                <th>ギルド名</th>
+                <th th:text="${rankingType == 'monthly'} ? '今月の獲得EXP' : '累計EXP'">EXP</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="row : ${guildRanking}" th:classappend="${myGuildId != null && row.guildId == myGuildId} ? 'my-guild' : ''">
+                <td>
+                  <span th:classappend="${(row.rank == 1) ? 'rank-1' : ((row.rank == 2) ? 'rank-2' : ((row.rank == 3) ? 'rank-3' : ''))}" th:text="${row.rank}"></span>
+                </td>
+                <td th:text="${row.guildName}"></td>
+                <td th:text="${row.totalMinutes} + ' EXP'"></td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </main>
+    </div>
+
+    <!-- 学習記録モーダル（分のみ） -->
+    <div class="modal-overlay" id="recordModal">
+      <div class="modal">
+        <button type="button" class="modal-close" id="closeRecordModal" aria-label="閉じる">&times;</button>
+        <h2>学習を記録する</h2>
+        <form th:action="@{/home/learning}" th:object="${learningRecordForm}" method="post" id="recordForm">
+          <input th:if="${_csrf != null}" type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+          <div class="form-group">
+            <label for="minutes">学習時間（分）</label>
+            <input type="number" id="minutes" th:field="*{minutes}" min="1" placeholder="例: 120" />
+            <p class="error" th:if="${#fields.hasErrors('minutes')}" th:errors="*{minutes}"></p>
+          </div>
+          <input type="hidden" th:field="*{memo}" />
+          <div class="modal-actions">
+            <button type="button" class="btn-cancel" id="cancelRecord">キャンセル</button>
+            <button type="submit" class="btn-submit">記録する</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- EXP GET / LEVEL UP 演出（flash で表示） -->
+    <div id="expToast" style="display: none;" class="exp-toast">
+      <span id="expToastText"></span>
+      <span id="levelUpToast" class="levelup-toast" style="display: none;">LEVEL UP!</span>
+      <span id="levelUpSub" class="levelup-sub" style="display: none;"></span>
+    </div>
+
+    <script th:inline="javascript">
+      (function() {
+        var modal = document.getElementById('recordModal');
+        var openBtn = document.getElementById('openRecordModal');
+        var closeBtn = document.getElementById('closeRecordModal');
+        var cancelBtn = document.getElementById('cancelRecord');
+        function openModal() { if (modal) modal.classList.add('show'); }
+        function closeModal() { if (modal) modal.classList.remove('show'); }
+        if (openBtn) openBtn.addEventListener('click', openModal);
+        if (closeBtn) closeBtn.addEventListener('click', closeModal);
+        if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
+        if (modal) modal.addEventListener('click', function(e) { if (e.target === modal) closeModal(); });
+
+        /* Flash: 記録後の EXP GET と LEVEL UP 演出 */
+        var recordedExp = /*[[${recordedExp}]]*/ null;
+        var levelUp = /*[[${levelUp}]]*/ false;
+        var newLevel = /*[[${newLevel}]]*/ null;
+        var expToNextLevel = /*[[${expToNextLevel}]]*/ null;
+        if (recordedExp != null && recordedExp > 0) {
+          var toast = document.getElementById('expToast');
+          var text = document.getElementById('expToastText');
+          var levelUpEl = document.getElementById('levelUpToast');
+          var levelUpSub = document.getElementById('levelUpSub');
+          if (toast && text) {
+            text.textContent = recordedExp + ' 分入力 → ' + recordedExp + ' EXP GET!';
+            if (levelUp && levelUpEl && levelUpSub) {
+              levelUpEl.style.display = 'block';
+              levelUpSub.textContent = '次のレベルまで ' + (expToNextLevel != null ? expToNextLevel : '') + ' EXP';
+              levelUpSub.style.display = 'block';
+            }
+            toast.style.display = 'block';
+            setTimeout(function() {
+              toast.style.display = 'none';
+              if (levelUpEl) levelUpEl.style.display = 'none';
+              if (levelUpSub) levelUpSub.style.display = 'none';
+            }, 3500);
+          }
+        }
+      })();
+    </script>
   </body>
 </html>
