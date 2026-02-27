@@ -31,23 +31,35 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.PageRequest;
 
+/**
+ * {@link GuildService} の単体テスト。
+ */
 @ExtendWith(MockitoExtension.class)
 class GuildServiceTest {
 
+    /** ギルドリポジトリのモック */
     @Mock
     GuildRepository guildRepository;
+    /** ギルドメンバーリポジトリのモック */
     @Mock
     GuildMemberRepository guildMemberRepository;
+    /** ギルド投稿リポジトリのモック */
     @Mock
     GuildPostRepository guildPostRepository;
+    /** 学習記録リポジトリのモック */
     @Mock
     LearningRecordRepository learningRecordRepository;
+    /** 学習サービスのモック */
     @Mock
     LearningService learningService;
 
+    /** テスト対象のギルドサービス */
     @InjectMocks
     GuildService guildService;
 
+    /**
+     * getGuildRanking が総学習時間でソートされたランキングを返すこと。
+     */
     @Test
     void getGuildRanking_returnsSortedByTotalMinutes() {
         User owner = new User("owner", "hash");
@@ -71,6 +83,9 @@ class GuildServiceTest {
         assertThat(result.get(1).getRank()).isEqualTo(2);
     }
 
+    /**
+     * existsByName がリポジトリに委譲すること。
+     */
     @Test
     void existsByName_delegatesToRepository() {
         when(guildRepository.existsByName("MyGuild")).thenReturn(true);
@@ -81,6 +96,9 @@ class GuildServiceTest {
         verify(guildRepository).existsByName("MyGuild");
     }
 
+    /**
+     * searchGuilds で query が null のとき全件を検索結果として返すこと。
+     */
     @Test
     void searchGuilds_whenQueryNull_returnsAllAsSearchResults() {
         User owner = new User("o", "hash");
@@ -97,6 +115,9 @@ class GuildServiceTest {
         assertThat(result.get(0).isJoined()).isFalse();
     }
 
+    /**
+     * searchGuilds で query が空白のとき findAll で全件返すこと。
+     */
     @Test
     void searchGuilds_whenQueryBlank_returnsAll() {
         when(guildRepository.findAll()).thenReturn(List.of());
@@ -105,6 +126,9 @@ class GuildServiceTest {
         verify(guildRepository).findAll();
     }
 
+    /**
+     * searchGuilds で query 指定時は findByNameContainingIgnoreCaseOrderByName に委譲すること。
+     */
     @Test
     void searchGuilds_whenQueryGiven_delegatesToFindByNameContaining() {
         when(guildRepository.findByNameContainingIgnoreCaseOrderByName("abc")).thenReturn(List.of());
@@ -114,6 +138,9 @@ class GuildServiceTest {
         verify(guildRepository).findByNameContainingIgnoreCaseOrderByName("abc");
     }
 
+    /**
+     * createGuild がギルドとオーナーのメンバーを保存すること。
+     */
     @Test
     void createGuild_savesGuildAndMember() {
         User owner = new User("owner", "hash");
@@ -133,6 +160,9 @@ class GuildServiceTest {
         verify(guildMemberRepository).save(any(GuildMember.class));
     }
 
+    /**
+     * joinGuild で未加入の場合はメンバーを保存すること。
+     */
     @Test
     void joinGuild_whenNotAlreadyMember_savesMember() {
         User user = new User("u", "hash");
@@ -147,6 +177,9 @@ class GuildServiceTest {
         verify(guildMemberRepository).save(any(GuildMember.class));
     }
 
+    /**
+     * joinGuild で既にメンバーの場合は保存しないこと。
+     */
     @Test
     void joinGuild_whenAlreadyMember_doesNotSave() {
         User user = new User("u", "hash");
@@ -162,6 +195,9 @@ class GuildServiceTest {
         verify(guildMemberRepository, never()).save(any());
     }
 
+    /**
+     * getGuildRankingMonthly が月間経験値でソートされたランキングを返すこと。
+     */
     @Test
     void getGuildRankingMonthly_returnsSortedByMonthlyExp() {
         User owner = new User("owner", "hash");
@@ -185,6 +221,9 @@ class GuildServiceTest {
         assertThat(result.get(0).getRank()).isEqualTo(1);
     }
 
+    /**
+     * getMyGuildWorldRank で未加入の場合は 0 を返すこと。
+     */
     @Test
     void getMyGuildWorldRank_whenNotMember_returnsZero() {
         when(guildMemberRepository.findByUserId(1L)).thenReturn(List.of());
@@ -192,6 +231,9 @@ class GuildServiceTest {
         assertThat(result).isEqualTo(0);
     }
 
+    /**
+     * getMyGuildWorldRank でメンバーの場合は自ギルドの順位を返すこと。
+     */
     @Test
     void getMyGuildWorldRank_whenMember_returnsRank() {
         User member = new User("member", "hash");
@@ -211,6 +253,9 @@ class GuildServiceTest {
         assertThat(result).isEqualTo(1);
     }
 
+    /**
+     * getMyGuild で未加入の場合は empty を返すこと。
+     */
     @Test
     void getMyGuild_whenNotMember_returnsEmpty() {
         when(guildMemberRepository.findByUserId(1L)).thenReturn(List.of());
@@ -218,6 +263,9 @@ class GuildServiceTest {
         assertThat(result).isEmpty();
     }
 
+    /**
+     * getMyGuild でメンバーの場合はメンバー・投稿を含む DTO を返すこと。
+     */
     @Test
     void getMyGuild_whenMember_returnsDtoWithMembersAndPosts() {
         User owner = new User("master", "hash");
@@ -248,6 +296,9 @@ class GuildServiceTest {
         assertThat(result.get().getMembers().get(0).getStatus()).isEqualTo("本日完了");
     }
 
+    /**
+     * getGuildMembersWithContribution が月間経験値でソートされたリストを返すこと。
+     */
     @Test
     void getGuildMembersWithContribution_returnsSortedByMonthlyExp() {
         User u1 = new User("u1", "hash");
@@ -279,6 +330,9 @@ class GuildServiceTest {
         assertThat(result.get(1).getStatus()).isEqualTo("学習中");
     }
 
+    /**
+     * getGuildPosts がリポジトリから取得した投稿リストを返すこと。
+     */
     @Test
     void getGuildPosts_returnsPostsFromRepository() {
         User user = new User("u", "hash");
@@ -297,6 +351,9 @@ class GuildServiceTest {
         assertThat(result.get(0).getMessage()).isEqualTo("hello");
     }
 
+    /**
+     * postToGuild でメンバーの場合は投稿を保存すること。
+     */
     @Test
     void postToGuild_whenMember_savesPost() {
         User user = new User("u", "hash");
@@ -312,6 +369,9 @@ class GuildServiceTest {
         verify(guildPostRepository).save(any(GuildPost.class));
     }
 
+    /**
+     * postToGuild でメンバーでない場合は保存しないこと。
+     */
     @Test
     void postToGuild_whenNotMember_doesNotSave() {
         User user = new User("u", "hash");
@@ -326,6 +386,9 @@ class GuildServiceTest {
         verify(guildPostRepository, never()).save(any());
     }
 
+    /**
+     * postToGuild でメッセージが空の場合は保存しないこと。
+     */
     @Test
     void postToGuild_whenMessageEmpty_doesNotSave() {
         User user = new User("u", "hash");
@@ -340,6 +403,9 @@ class GuildServiceTest {
         verify(guildPostRepository, never()).save(any());
     }
 
+    /**
+     * postToGuild でメッセージが500文字超の場合は保存しないこと。
+     */
     @Test
     void postToGuild_whenMessageOver500_doesNotSave() {
         User user = new User("u", "hash");
@@ -355,6 +421,9 @@ class GuildServiceTest {
         verify(guildPostRepository, never()).save(any());
     }
 
+    /**
+     * postToGuild でメッセージが null の場合は保存しないこと。
+     */
     @Test
     void postToGuild_whenMessageNull_doesNotSave() {
         User user = new User("u", "hash");

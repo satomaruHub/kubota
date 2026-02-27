@@ -21,23 +21,35 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.core.Authentication;
 
+/**
+ * {@link LoginSuccessHandler} の単体テスト。
+ */
 @ExtendWith(MockitoExtension.class)
 class LoginSuccessHandlerTest {
 
+    /** ユーザーリポジトリのモック */
     @Mock
     UserRepository userRepository;
+    /** HTTPリクエストのモック */
     @Mock
     HttpServletRequest request;
+    /** HTTPレスポンスのモック */
     @Mock
     HttpServletResponse response;
+    /** HTTPセッションのモック */
     @Mock
     HttpSession session;
+    /** 認証情報のモック */
     @Mock
     Authentication authentication;
 
+    /** テスト対象のログイン成功ハンドラ */
     @InjectMocks
     LoginSuccessHandler loginSuccessHandler;
 
+    /**
+     * 認証成功時、ユーザーが存在する場合はセッションにSessionUserを設定し /home へリダイレクトすること。
+     */
     @Test
     void onAuthenticationSuccess_setsSessionUserAndRedirectsToHome() throws Exception {
         when(authentication.getName()).thenReturn("testuser");
@@ -54,6 +66,9 @@ class LoginSuccessHandlerTest {
         verify(response).sendRedirect("/home");
     }
 
+    /**
+     * 認証成功時、ユーザーが存在しない場合はセッションを設定せず /home へリダイレクトすること。
+     */
     @Test
     void onAuthenticationSuccess_whenUserNotFound_redirectsWithoutSettingSession() throws Exception {
         when(authentication.getName()).thenReturn("unknown");

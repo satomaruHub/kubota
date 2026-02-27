@@ -19,15 +19,23 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.PageRequest;
 
+/**
+ * {@link LearningService} の単体テスト。
+ */
 @ExtendWith(MockitoExtension.class)
 class LearningServiceTest {
 
+    /** 学習記録リポジトリのモック */
     @Mock
     LearningRecordRepository learningRecordRepository;
 
+    /** テスト対象の学習サービス */
     @InjectMocks
     LearningService learningService;
 
+    /**
+     * getTotalMinutesByUserId がリポジトリの合計分数を返すこと。
+     */
     @Test
     void getTotalMinutesByUserId_returnsSumFromRepository() {
         when(learningRecordRepository.sumMinutesByUserId(1L)).thenReturn(120L);
@@ -36,6 +44,9 @@ class LearningServiceTest {
         verify(learningRecordRepository).sumMinutesByUserId(1L);
     }
 
+    /**
+     * getRecentRecords がリポジトリから取得した記録を返すこと。
+     */
     @Test
     void getRecentRecords_returnsRecordsFromRepository() {
         User user = new User("u", "hash");
@@ -52,6 +63,9 @@ class LearningServiceTest {
         verify(learningRecordRepository).findByUserIdOrderByRecordedAtDesc(1L, page);
     }
 
+    /**
+     * record が学習記録を保存し返すこと。
+     */
     @Test
     void record_savesAndReturnsLearningRecord() {
         User user = new User("u", "hash");
@@ -69,30 +83,45 @@ class LearningServiceTest {
         verify(learningRecordRepository).save(any(LearningRecord.class));
     }
 
+    /**
+     * getLevelInfo で 0 のときレベル1・0/100 を返すこと。
+     */
     @Test
     void getLevelInfo_whenZero_returnsLevel1() {
         int[] result = learningService.getLevelInfo(0L);
         assertThat(result).containsExactly(1, 0, 100);
     }
 
+    /**
+     * getLevelInfo で 50 経験値のときレベル1・50/50 を返すこと。
+     */
     @Test
     void getLevelInfo_when50Exp_returnsLevel1With50ToNext() {
         int[] result = learningService.getLevelInfo(50L);
         assertThat(result).containsExactly(1, 50, 50);
     }
 
+    /**
+     * getLevelInfo で 100 経験値のときレベル2を返すこと。
+     */
     @Test
     void getLevelInfo_when100Exp_returnsLevel2() {
         int[] result = learningService.getLevelInfo(100L);
         assertThat(result).containsExactly(2, 0, 100);
     }
 
+    /**
+     * getLevelInfo で 250 経験値のときレベル3・50/50 を返すこと。
+     */
     @Test
     void getLevelInfo_when250Exp_returnsLevel3With50InLevel() {
         int[] result = learningService.getLevelInfo(250L);
         assertThat(result).containsExactly(3, 50, 50);
     }
 
+    /**
+     * getThisMonthExpByUserId が今月の合計をリポジトリから返すこと。
+     */
     @Test
     void getThisMonthExpByUserId_returnsSumFromRepository() {
         when(learningRecordRepository.sumMinutesByUserIdBetween(eq(1L), any(Instant.class), any(Instant.class)))
@@ -102,6 +131,9 @@ class LearningServiceTest {
         verify(learningRecordRepository).sumMinutesByUserIdBetween(eq(1L), any(Instant.class), any(Instant.class));
     }
 
+    /**
+     * getLastMonthExpByUserId が先月の合計をリポジトリから返すこと。
+     */
     @Test
     void getLastMonthExpByUserId_returnsSumFromRepository() {
         when(learningRecordRepository.sumMinutesByUserIdBetween(eq(1L), any(Instant.class), any(Instant.class)))
@@ -111,6 +143,9 @@ class LearningServiceTest {
         verify(learningRecordRepository).sumMinutesByUserIdBetween(eq(1L), any(Instant.class), any(Instant.class));
     }
 
+    /**
+     * hasRecordedToday で本日記録がある場合は true を返すこと。
+     */
     @Test
     void hasRecordedToday_whenHasMinutes_returnsTrue() {
         when(learningRecordRepository.sumMinutesByUserIdBetween(eq(1L), any(Instant.class), any(Instant.class)))
@@ -119,6 +154,9 @@ class LearningServiceTest {
         assertThat(result).isTrue();
     }
 
+    /**
+     * hasRecordedToday で本日記録がない場合は false を返すこと。
+     */
     @Test
     void hasRecordedToday_whenNoMinutes_returnsFalse() {
         when(learningRecordRepository.sumMinutesByUserIdBetween(eq(1L), any(Instant.class), any(Instant.class)))

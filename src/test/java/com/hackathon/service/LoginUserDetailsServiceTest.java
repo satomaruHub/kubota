@@ -15,15 +15,23 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.when;
 
+/**
+ * {@link LoginUserDetailsService} の単体テスト。
+ */
 @ExtendWith(MockitoExtension.class)
 class LoginUserDetailsServiceTest {
 
+    /** ユーザーリポジトリのモック */
     @Mock
     UserRepository userRepository;
 
+    /** テスト対象のログインユーザー詳細サービス */
     @InjectMocks
     LoginUserDetailsService loginUserDetailsService;
 
+    /**
+     * ユーザーが存在する場合、loadUserByUsername が UserDetails を返すこと。
+     */
     @Test
     void loadUserByUsername_whenUserExists_returnsUserDetails() {
         User user = new User("testuser", "$2a$10$hash");
@@ -37,6 +45,9 @@ class LoginUserDetailsServiceTest {
         assertThat(result.getAuthorities().iterator().next().getAuthority()).isEqualTo("ROLE_USER");
     }
 
+    /**
+     * ユーザーが存在しない場合、loadUserByUsername が UsernameNotFoundException をスローすること。
+     */
     @Test
     void loadUserByUsername_whenUserNotFound_throwsUsernameNotFoundException() {
         when(userRepository.findByLoginId("nonexistent")).thenReturn(Optional.empty());
