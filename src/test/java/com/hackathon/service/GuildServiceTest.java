@@ -229,6 +229,8 @@ class GuildServiceTest {
         GuildMember membership = new GuildMember(guild, member);
         when(guildMemberRepository.findByUserId(1L)).thenReturn(List.of(membership));
         when(guildMemberRepository.findByGuildId(5L)).thenReturn(List.of(membership));
+        when(learningService.getTotalMinutesByUserId(1L)).thenReturn(150L);
+        when(learningService.getLevelInfo(150L)).thenReturn(new int[]{2, 50, 50});
         when(learningService.getThisMonthExpByUserId(1L)).thenReturn(50L);
         when(learningService.hasRecordedToday(1L)).thenReturn(true);
         when(guildPostRepository.findByGuildIdOrderByCreatedAtDesc(eq(5L), any(PageRequest.class)))
@@ -241,6 +243,7 @@ class GuildServiceTest {
         assertThat(result.get().getGuildMasterLoginId()).isEqualTo("master");
         assertThat(result.get().getMembers()).hasSize(1);
         assertThat(result.get().getMembers().get(0).getLoginId()).isEqualTo("someone");
+        assertThat(result.get().getMembers().get(0).getLevel()).isEqualTo(2);
         assertThat(result.get().getMembers().get(0).getMonthlyExp()).isEqualTo(50L);
         assertThat(result.get().getMembers().get(0).getStatus()).isEqualTo("本日完了");
     }
@@ -255,6 +258,10 @@ class GuildServiceTest {
         guild.setId(10L);
         when(guildMemberRepository.findByGuildId(10L)).thenReturn(
                 List.of(new GuildMember(guild, u1), new GuildMember(guild, u2)));
+        when(learningService.getTotalMinutesByUserId(1L)).thenReturn(100L);
+        when(learningService.getTotalMinutesByUserId(2L)).thenReturn(250L);
+        when(learningService.getLevelInfo(100L)).thenReturn(new int[]{2, 0, 100});
+        when(learningService.getLevelInfo(250L)).thenReturn(new int[]{3, 50, 50});
         when(learningService.getThisMonthExpByUserId(1L)).thenReturn(20L);
         when(learningService.getThisMonthExpByUserId(2L)).thenReturn(50L);
         when(learningService.hasRecordedToday(1L)).thenReturn(false);
@@ -264,9 +271,11 @@ class GuildServiceTest {
 
         assertThat(result).hasSize(2);
         assertThat(result.get(0).getLoginId()).isEqualTo("u2");
+        assertThat(result.get(0).getLevel()).isEqualTo(3);
         assertThat(result.get(0).getMonthlyExp()).isEqualTo(50L);
         assertThat(result.get(0).getStatus()).isEqualTo("本日完了");
         assertThat(result.get(1).getLoginId()).isEqualTo("u1");
+        assertThat(result.get(1).getLevel()).isEqualTo(2);
         assertThat(result.get(1).getStatus()).isEqualTo("学習中");
     }
 

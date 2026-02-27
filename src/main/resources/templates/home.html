@@ -83,6 +83,7 @@
       .member-list li { display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
       .member-list .status { font-size: 0.8rem; padding: 0.2rem 0.5rem; border-radius: 4px; background: rgba(74,222,128,0.2); color: #4ade80; }
       .member-list .status.learning { background: rgba(251,191,36,0.2); color: #fbbf24; }
+      .member-list .member-level { background: linear-gradient(90deg, #e94560, #ff6b6b); color: #fff; padding: 0.15rem 0.4rem; border-radius: 12px; font-size: 0.8rem; font-weight: 600; margin-right: 0.25rem; }
       .bulletin { background: rgba(0,0,0,0.2); border-radius: 8px; padding: 0.75rem; max-height: 200px; overflow-y: auto; margin-bottom: 0.75rem; }
       .bulletin-item { font-size: 0.9rem; padding: 0.35rem 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
       .bulletin-item:last-child { border-bottom: none; }
@@ -127,7 +128,7 @@
           <span class="user-name" th:text="${sessionUser.loginId + ' さん'}">ユーザー名</span>
           <span class="level-badge" th:text="'Lv.' + ${dashboardStats.level}">Lv.1</span>
           <div class="level-gauge-wrap" th:if="${dashboardStats}">
-            <div class="level-gauge-label">次のレベルまで</div>
+            <div class="level-gauge-label">次のレベルまで あと <span th:text="${dashboardStats.expToNextLevel}">0</span> EXP</div>
             <div class="level-gauge">
               <div class="level-gauge-fill" th:with="total=${dashboardStats.expInCurrentLevel + dashboardStats.expToNextLevel}, pct=${total > 0 ? (dashboardStats.expInCurrentLevel * 100 / total) : 0}" th:style="'width: ' + ${pct} + '%'"></div>
             </div>
@@ -175,7 +176,7 @@
             <h4>メンバー（今月の貢献度順）</h4>
             <ul class="member-list">
               <li th:each="m : ${myGuild.members}">
-                <span><span th:text="${m.loginId}">id</span> — 今月 <span th:text="${m.monthlyExp}">0</span> EXP</span>
+                <span><span th:text="${m.loginId}">id</span> <span class="member-level" th:text="'Lv.' + ${m.level}">Lv.1</span> — 今月 <span th:text="${m.monthlyExp}">0</span> EXP</span>
                 <span class="status" th:classappend="${m.status == '本日完了'} ? '' : 'learning'" th:text="${m.status}">学習中</span>
               </li>
             </ul>

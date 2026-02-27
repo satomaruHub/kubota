@@ -141,9 +141,11 @@ public class GuildService {
         List<GuildMemberContribution> result = new ArrayList<>();
         for (GuildMember m : members) {
             long uid = m.getUser().getId();
+            long totalMinutes = learningService.getTotalMinutesByUserId(uid);
+            int level = learningService.getLevelInfo(totalMinutes)[0];
             long monthlyExp = learningService.getThisMonthExpByUserId(uid);
             String status = learningService.hasRecordedToday(uid) ? "本日完了" : "学習中";
-            result.add(new GuildMemberContribution(m.getUser().getLoginId(), monthlyExp, status));
+            result.add(new GuildMemberContribution(m.getUser().getLoginId(), level, monthlyExp, status));
         }
         result.sort(Comparator.comparingLong(GuildMemberContribution::getMonthlyExp).reversed());
         return result;
