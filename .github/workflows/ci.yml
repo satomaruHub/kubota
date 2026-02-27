@@ -10,6 +10,21 @@ jobs:
   java:
     name: Java 21 / Spring Boot
     runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: user
+          POSTGRES_PASSWORD: password
+          POSTGRES_DB: hackathon_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
     steps:
       - uses: actions/checkout@v4
 
@@ -25,3 +40,24 @@ jobs:
 
       - name: Build and test
         run: mvn -B verify
+
+      - name: Start application
+        env:
+          POSTGRES_HOST: localhost
+          POSTGRES_PORT: 5432
+          POSTGRES_USER: user
+          POSTGRES_PASSWORD: password
+          POSTGRES_DB: hackathon_db
+        run: |
+          mvn -B spring-boot:run &
+          echo "Waiting for application to start..."
+          for i in $(seq 1 60); do
+            if curl -sf -o /dev/null http://localhost:8080/ 2>/dev/null; then
+              echo "Application started successfully."
+              curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Application failed to start within 120 seconds."
+          exit 1
