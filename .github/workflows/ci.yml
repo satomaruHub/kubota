@@ -11,7 +11,7 @@ jobs:
     name: Java 21 / Spring Boot (container)
     runs-on: ubuntu-24.04
     container:
-      image: eclipse-temurin:21-jdk-bookworm
+      image: eclipse-temurin:21-jdk-jammy
       options: --user root
     services:
       postgres:
