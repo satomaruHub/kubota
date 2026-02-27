@@ -136,28 +136,6 @@
         <a href="/logout" class="button">ログアウト</a>
       </header>
 
-      <!-- ダッシュボード（学習タブのメイン） -->
-      <section th:if="${activeTab == 'learning'}">
-        <div class="main-action">
-          <button type="button" class="btn-record" id="openRecordModal">学習を記録する</button>
-        </div>
-        <div class="stats-card">
-          <h3>今月のスタッツ</h3>
-          <div class="stats-row">
-            <span class="stats-item">今月の獲得EXP: <strong th:text="${dashboardStats.thisMonthExp}">0</strong> EXP</span>
-            <span class="stats-compare" th:classappend="${dashboardStats.thisMonthExp >= dashboardStats.lastMonthExp} ? 'up' : 'down'" th:if="${dashboardStats.lastMonthExp > 0}">
-              先月比: <span th:text="${dashboardStats.thisMonthExp - dashboardStats.lastMonthExp}">0</span> EXP
-            </span>
-            <span class="stats-compare" th:if="${dashboardStats.lastMonthExp == 0}">先月は記録なし</span>
-            <span class="countdown">今月あと <span th:text="${dashboardStats.daysLeftInMonth}">0</span> 日</span>
-          </div>
-        </div>
-        <div class="guild-quick" th:classappend="${dashboardStats.guildWorldRank == 0} ? 'none' : ''">
-          <p th:if="${dashboardStats.guildWorldRank > 0}">現在、所属ギルドは世界ランキング <span class="rank" th:text="${dashboardStats.guildWorldRank}">0</span> 位！</p>
-          <p th:if="${dashboardStats.guildWorldRank == 0}">ギルドに参加するとランキングに参加できます。</p>
-        </div>
-      </section>
-
       <nav class="tabs">
         <a th:href="@{/home(tab='learning')}" th:classappend="${activeTab == 'learning'} ? 'active' : ''">ホーム</a>
         <a th:href="@{/home(tab='guild', guildQuery=${guildQuery})}" th:classappend="${activeTab == 'guild'} ? 'active' : ''">ギルド</a>
@@ -165,6 +143,28 @@
       </nav>
 
       <main class="panel">
+        <!-- ホームタブ: 学習記録・今月スタッツ・ギルド速報 -->
+        <section th:if="${activeTab == 'learning'}">
+          <div class="main-action">
+            <button type="button" class="btn-record" id="openRecordModal">学習を記録する</button>
+          </div>
+          <div class="stats-card">
+            <h3>今月のスタッツ</h3>
+            <div class="stats-row">
+              <span class="stats-item">今月の獲得EXP: <strong th:text="${dashboardStats.thisMonthExp}">0</strong> EXP</span>
+              <span class="stats-compare" th:classappend="${dashboardStats.thisMonthExp >= dashboardStats.lastMonthExp} ? 'up' : 'down'" th:if="${dashboardStats.lastMonthExp > 0}">
+                先月比: <span th:text="${dashboardStats.thisMonthExp - dashboardStats.lastMonthExp}">0</span> EXP
+              </span>
+              <span class="stats-compare" th:if="${dashboardStats.lastMonthExp == 0}">先月は記録なし</span>
+              <span class="countdown">今月あと <span th:text="${dashboardStats.daysLeftInMonth}">0</span> 日</span>
+            </div>
+          </div>
+          <div class="guild-quick" th:classappend="${dashboardStats.guildWorldRank == 0} ? 'none' : ''">
+            <p th:if="${dashboardStats.guildWorldRank > 0}">現在、所属ギルドは世界ランキング <span class="rank" th:text="${dashboardStats.guildWorldRank}">0</span> 位！</p>
+            <p th:if="${dashboardStats.guildWorldRank == 0}">ギルドに参加するとランキングに参加できます。</p>
+          </div>
+        </section>
+
         <!-- ギルドタブ: ハブ or 作成・検索 -->
         <section th:if="${activeTab == 'guild'}">
           <div th:if="${myGuild != null}" class="guild-hub">
