@@ -339,4 +339,33 @@ class GuildServiceTest {
 
         verify(guildPostRepository, never()).save(any());
     }
+
+    @Test
+    void postToGuild_whenMessageOver500_doesNotSave() {
+        User user = new User("u", "hash");
+        user.setId(1L);
+        Guild guild = new Guild("G", null, user);
+        guild.setId(10L);
+        when(guildRepository.findById(10L)).thenReturn(Optional.of(guild));
+        when(guildMemberRepository.existsByGuildIdAndUserId(10L, 1L)).thenReturn(true);
+        String longMessage = "a".repeat(501);
+
+        guildService.postToGuild(10L, user, longMessage);
+
+        verify(guildPostRepository, never()).save(any());
+    }
+
+    @Test
+    void postToGuild_whenMessageNull_doesNotSave() {
+        User user = new User("u", "hash");
+        user.setId(1L);
+        Guild guild = new Guild("G", null, user);
+        guild.setId(10L);
+        when(guildRepository.findById(10L)).thenReturn(Optional.of(guild));
+        when(guildMemberRepository.existsByGuildIdAndUserId(10L, 1L)).thenReturn(true);
+
+        guildService.postToGuild(10L, user, null);
+
+        verify(guildPostRepository, never()).save(any());
+    }
 }

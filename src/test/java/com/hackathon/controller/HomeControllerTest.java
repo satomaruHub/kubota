@@ -350,5 +350,17 @@ class HomeControllerTest {
                     .andExpect(redirectedUrl("/index?registered=true"));
             verify(userRepository).save(any(User.class));
         }
+
+        @Test
+        void register_whenSaveThrows_redirectsWithServerError() throws Exception {
+            when(userRepository.existsByLoginId("newuser")).thenReturn(false);
+            when(passwordEncoder.encode("pass123")).thenReturn("hashed");
+            when(userRepository.save(any(User.class))).thenThrow(new RuntimeException("DB error"));
+
+            mockMvc.perform(post("/register").with(csrf())
+                            .param("loginId", "newuser").param("password", "pass123"))
+                    .andExpect(status().is3xxRedirection())
+                    .andExpect(redirectedUrl("/register?error=server"));
+        }
     }
 }
