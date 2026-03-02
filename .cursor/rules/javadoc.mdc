@@ -1,0 +1,57 @@
+---
+description: Javaクラス・フィールド・メソッドにJavaDocを記述するルール
+globs: **/*.java
+alwaysApply: false
+---
+
+# JavaDoc記述ルール
+
+Javaのクラス、フィールド、メソッドには必ずJavaDocを記述する。
+
+## クラス
+
+- クラス宣言の直前にJavaDocを書く。
+- クラスの役割・責務を1文以上で説明する。
+
+```java
+/**
+ * ホーム・登録・学習記録・ギルド関連の画面を扱うコントローラ。
+ */
+@Controller
+public class HomeController {
+```
+
+## フィールド
+
+- 各フィールドの直前にJavaDocを書く。
+- フィールドの意味・用途を簡潔に説明する。
+
+```java
+/** ユーザーリポジトリ */
+private final UserRepository userRepository;
+
+/** パスワードエンコーダ */
+private final PasswordEncoder passwordEncoder;
+```
+
+## メソッド
+
+- メソッド宣言の直前にJavaDocを書く。
+- メソッドの役割を説明し、`@param`（引数あり）、`@return`（戻り値あり）、`@throws`（検査例外を投げる場合）を必要に応じて記述する。
+
+```java
+/**
+ * ホーム画面を表示する。未ログインの場合は /index にリダイレクトする。
+ *
+ * @param model ビューに渡すモデル
+ * @return ビュー名、またはリダイレクト先
+ */
+@GetMapping("/home")
+public String home(Model model) {
+```
+
+## 新規・修正時の注意
+
+- クラス・フィールド・メソッドを追加・変更したときは、対応するJavaDocを必ず追加・更新する。
+- 説明は日本語で書く（プロジェクトの既存スタイルに合わせる）。
+- 1行で足りる説明は `/** ... */` の1行形式でよい。複数行の説明は `/**` … `*/` のブロック形式を使う。
