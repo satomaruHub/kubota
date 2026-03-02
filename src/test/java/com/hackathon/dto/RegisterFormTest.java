@@ -28,4 +28,16 @@ class RegisterFormTest {
         form.setLoginId(null);
         assertThat(form.getLoginId()).isNull();
     }
+
+    /**
+     * password の getter / setter が正しく動作すること。
+     */
+    @Test
+    void password_getterAndSetter() {
+        RegisterForm form = new RegisterForm();
+        form.setPassword("secret123");
+        assertThat(form.getPassword()).isEqualTo("secret123");
+        form.setPassword(null);
+        assertThat(form.getPassword()).isNull();
+    }
 }
