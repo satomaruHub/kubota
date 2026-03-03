@@ -31,6 +31,331 @@ body {
     border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
+/* ヘッダーキャラクター（今月の学習時間で姿が変わる・3時間おき10段階） */
+.header-character-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.2rem;
+    flex-shrink: 0;
+}
+
+.header-character {
+    width: 52px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.character-body {
+    display: block;
+    border-radius: 50%;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.character-body::before,
+.character-body::after {
+    content: "";
+    position: absolute;
+    background: #1a1a2e;
+    border-radius: 50%;
+}
+
+/* 0: たまご（0〜2:59） */
+.header-character[data-stage="0"] .character-body {
+    width: 28px;
+    height: 32px;
+    background: linear-gradient(180deg, #fef9c3 0%, #fde68a 50%, #fcd34d 100%);
+    box-shadow: inset -4px -4px 8px rgba(0, 0, 0, 0.1), 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.header-character[data-stage="0"] .character-body::before,
+.header-character[data-stage="0"] .character-body::after {
+    width: 3px;
+    height: 3px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.header-character[data-stage="0"] .character-body::before {
+    left: 8px;
+}
+
+.header-character[data-stage="0"] .character-body::after {
+    right: 8px;
+}
+
+/* 1: ひよこ（3〜5:59） */
+.header-character[data-stage="1"] .character-body {
+    width: 32px;
+    height: 36px;
+    background: linear-gradient(180deg, #fef08a 0%, #facc15 50%, #eab308 100%);
+    box-shadow: inset -3px -3px 6px rgba(0, 0, 0, 0.1), 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.header-character[data-stage="1"] .character-body::before,
+.header-character[data-stage="1"] .character-body::after {
+    width: 4px;
+    height: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.header-character[data-stage="1"] .character-body::before {
+    left: 9px;
+}
+
+.header-character[data-stage="1"] .character-body::after {
+    right: 9px;
+}
+
+/* 2: ひな（6〜8:59） */
+.header-character[data-stage="2"] .character-body {
+    width: 34px;
+    height: 38px;
+    background: linear-gradient(180deg, #fde68a 0%, #fcd34d 50%, #f59e0b 100%);
+    box-shadow: inset -3px -3px 6px rgba(255, 255, 255, 0.2), 0 3px 10px rgba(0, 0, 0, 0.2);
+}
+
+.header-character[data-stage="2"] .character-body::before,
+.header-character[data-stage="2"] .character-body::after {
+    width: 5px;
+    height: 5px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.header-character[data-stage="2"] .character-body::before {
+    left: 9px;
+}
+
+.header-character[data-stage="2"] .character-body::after {
+    right: 9px;
+}
+
+/* 3: みならい（9〜11:59） */
+.header-character[data-stage="3"] .character-body {
+    width: 36px;
+    height: 40px;
+    background: linear-gradient(180deg, #bae6fd 0%, #7dd3fc 50%, #38bdf8 100%);
+    box-shadow: inset -2px -2px 6px rgba(255, 255, 255, 0.3), 0 3px 10px rgba(56, 189, 248, 0.25);
+}
+
+.header-character[data-stage="3"] .character-body::before,
+.header-character[data-stage="3"] .character-body::after {
+    width: 5px;
+    height: 6px;
+    top: 14px;
+}
+
+.header-character[data-stage="3"] .character-body::before {
+    left: 9px;
+}
+
+.header-character[data-stage="3"] .character-body::after {
+    right: 9px;
+}
+
+/* 4: けんしゅう（12〜14:59） */
+.header-character[data-stage="4"] .character-body {
+    width: 38px;
+    height: 42px;
+    background: linear-gradient(180deg, #a5f3fc 0%, #22d3ee 50%, #06b6d4 100%);
+    box-shadow: inset -2px -2px 6px rgba(255, 255, 255, 0.35), 0 4px 12px rgba(6, 182, 212, 0.3);
+}
+
+.header-character[data-stage="4"] .character-body::before,
+.header-character[data-stage="4"] .character-body::after {
+    width: 6px;
+    height: 6px;
+    top: 14px;
+}
+
+.header-character[data-stage="4"] .character-body::before {
+    left: 10px;
+}
+
+.header-character[data-stage="4"] .character-body::after {
+    right: 10px;
+}
+
+/* 5: べんきょうや（15〜17:59） */
+.header-character[data-stage="5"] .character-body {
+    width: 40px;
+    height: 44px;
+    background: linear-gradient(180deg, #818cf8 0%, #6366f1 50%, #4f46e5 100%);
+    box-shadow: inset -2px -2px 6px rgba(255, 255, 255, 0.25), 0 4px 14px rgba(79, 70, 229, 0.35);
+}
+
+.header-character[data-stage="5"] .character-body::before,
+.header-character[data-stage="5"] .character-body::after {
+    width: 6px;
+    height: 7px;
+    top: 14px;
+}
+
+.header-character[data-stage="5"] .character-body::before {
+    left: 10px;
+}
+
+.header-character[data-stage="5"] .character-body::after {
+    right: 10px;
+}
+
+/* 6: エキスパート（18〜20:59） */
+.header-character[data-stage="6"] .character-body {
+    width: 42px;
+    height: 46px;
+    background: linear-gradient(180deg, #c4b5fd 0%, #a78bfa 50%, #8b5cf6 100%);
+    box-shadow: inset -2px -2px 6px rgba(255, 255, 255, 0.3), 0 4px 16px rgba(139, 92, 246, 0.4);
+}
+
+.header-character[data-stage="6"] .character-body::before,
+.header-character[data-stage="6"] .character-body::after {
+    width: 7px;
+    height: 7px;
+    top: 14px;
+}
+
+.header-character[data-stage="6"] .character-body::before {
+    left: 10px;
+}
+
+.header-character[data-stage="6"] .character-body::after {
+    right: 10px;
+}
+
+/* 7: マスター（21〜23:59） */
+.header-character[data-stage="7"] .character-body {
+    width: 44px;
+    height: 48px;
+    background: linear-gradient(180deg, #fde68a 0%, #fbbf24 50%, #f59e0b 100%);
+    box-shadow: inset 0 -2px 6px rgba(0, 0, 0, 0.1), 0 0 0 2px rgba(251, 191, 36, 0.4), 0 4px 14px rgba(245, 158, 11, 0.35);
+}
+
+.header-character[data-stage="7"] .character-body::before,
+.header-character[data-stage="7"] .character-body::after {
+    width: 7px;
+    height: 8px;
+    top: 14px;
+}
+
+.header-character[data-stage="7"] .character-body::before {
+    left: 10px;
+}
+
+.header-character[data-stage="7"] .character-body::after {
+    right: 10px;
+}
+
+/* 8: グランドマスター（24〜26:59） */
+.header-character[data-stage="8"] .character-body {
+    width: 46px;
+    height: 50px;
+    background: linear-gradient(180deg, #fef3c7 0%, #fbbf24 40%, #f59e0b 100%);
+    box-shadow: inset 0 -2px 8px rgba(0, 0, 0, 0.12), 0 0 0 2px rgba(251, 191, 36, 0.5), 0 4px 16px rgba(245, 158, 11, 0.4);
+}
+
+.header-character[data-stage="8"] .character-body::before,
+.header-character[data-stage="8"] .character-body::after {
+    width: 7px;
+    height: 8px;
+    top: 14px;
+}
+
+.header-character[data-stage="8"] .character-body::before {
+    left: 10px;
+}
+
+.header-character[data-stage="8"] .character-body::after {
+    right: 10px;
+}
+
+/* 9: レジェンド（27h〜） */
+.header-character[data-stage="9"] .character-body {
+    width: 48px;
+    height: 52px;
+    background: linear-gradient(180deg, #fef9c3 0%, #fde68a 30%, #fbbf24 70%, #f59e0b 100%);
+    box-shadow: inset 0 -2px 8px rgba(0, 0, 0, 0.15), 0 0 0 2px rgba(251, 191, 36, 0.6), 0 4px 20px rgba(245, 158, 11, 0.5);
+    animation: character-glow 2s ease-in-out infinite;
+}
+
+.header-character[data-stage="9"] .character-body::before,
+.header-character[data-stage="9"] .character-body::after {
+    width: 8px;
+    height: 8px;
+    top: 14px;
+}
+
+.header-character[data-stage="9"] .character-body::before {
+    left: 10px;
+}
+
+.header-character[data-stage="9"] .character-body::after {
+    right: 10px;
+}
+
+/* 王冠（8・9段階） */
+.character-crown {
+    position: absolute;
+    top: -6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-width: 0 10px 14px 10px;
+    border-color: transparent transparent #fbbf24 transparent;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3));
+}
+
+.character-crown::before {
+    content: "";
+    position: absolute;
+    top: 5px;
+    left: -14px;
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-width: 0 4px 8px 4px;
+    border-color: transparent transparent #fde68a transparent;
+}
+
+.character-crown::after {
+    content: "";
+    position: absolute;
+    top: 5px;
+    right: -14px;
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-width: 0 4px 8px 4px;
+    border-color: transparent transparent #fde68a transparent;
+}
+
+@keyframes character-glow {
+
+    0%,
+    100% {
+        box-shadow: inset 0 -2px 8px rgba(0, 0, 0, 0.15), 0 0 0 2px rgba(251, 191, 36, 0.6), 0 4px 20px rgba(245, 158, 11, 0.5);
+    }
+
+    50% {
+        box-shadow: inset 0 -2px 8px rgba(0, 0, 0, 0.15), 0 0 0 3px rgba(251, 191, 36, 0.7), 0 6px 24px rgba(245, 158, 11, 0.6);
+    }
+}
+
+.character-label {
+    font-size: 0.65rem;
+    color: #a0a0a0;
+    font-weight: 600;
+    max-width: 72px;
+    text-align: center;
+    line-height: 1.2;
+}
+
 .header-left {
     display: flex;
     align-items: center;
@@ -92,6 +417,225 @@ body {
 .header .button:hover {
     background: rgba(255, 255, 255, 0.25);
 }
+
+/* キャンプファイヤー（学習時間に応じて炎の大きさが変化） */
+.campfire-wrap {
+    --month-exp: 0;
+    /* 2000分で最大2倍。sqrtで最初は大きくなりやすく、だんだん大きくなりにくく */
+    --fire-scale: min(2, (var(--month-exp) / 2000) * 2); /* フォールバック: 比例 */
+    --fire-scale: min(2, calc(2 * sqrt(var(--month-exp) / 2000)));
+    text-align: center;
+    padding: 1rem 0 0.5rem;
+}
+
+.campfire {
+    position: relative;
+    display: inline-block;
+    width: 80px;
+    height: 70px;
+}
+
+.campfire-logs {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 88px;
+    height: 28px;
+    z-index: 1;
+}
+
+/* 薪1本：細長い丸太（横から見た円柱・写真イメージ） */
+.campfire-logs .log {
+    position: absolute;
+    bottom: 0;
+    height: 8px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #6d4c41 0%, #4e342e 40%, #3e2723 100%);
+    box-shadow:
+        inset 0 1px 2px rgba(255,255,255,0.1),
+        inset 0 -1px 2px rgba(0,0,0,0.25),
+        0 1px 3px rgba(0,0,0,0.2);
+}
+
+/* 3本の薪：向きをばらして交差するように配置 */
+/* log-3: ほぼ垂直・中央 */
+.campfire-logs .log-3 {
+    left: 50%;
+    transform: translateX(-50%) rotate(-87deg);
+    bottom: 0;
+    width: 32px;
+    z-index: 2;
+}
+
+/* log-4, log-5: 左右に離して「ハ」の字（交差しない） */
+.campfire-logs .log-4 {
+    left: 8px;
+    bottom: 4px;
+    width: 28px;
+    transform: rotate(-30deg);
+    transform-origin: center center;
+    z-index: 3;
+}
+
+.campfire-logs .log-5 {
+    right: 8px;
+    bottom: 4px;
+    width: 28px;
+    transform: rotate(30deg);
+    transform-origin: center center;
+    z-index: 3;
+}
+
+.fire-wrap {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%) scale(var(--fire-scale));
+    transform-origin: center bottom;
+    width: 44px;
+    height: 48px;
+    transition: transform 0.5s ease;
+}
+
+.fire {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    border-radius: 50% 50% 45% 45%;
+    animation: fireFlicker 0.6s ease-in-out infinite alternate;
+}
+
+.fire-outer {
+    width: 44px;
+    height: 48px;
+    background: radial-gradient(ellipse 80% 100% at 50% 100%, #ff6b35 0%, #e94560 35%, transparent 70%);
+    opacity: 0.95;
+    animation-duration: 0.5s;
+}
+
+.fire-layer2 {
+    width: 36px;
+    height: 42px;
+    bottom: 2px;
+    background: radial-gradient(ellipse 75% 100% at 50% 100%, #ff8a50 0%, #e94560 38%, transparent 72%);
+    opacity: 0.95;
+    animation-duration: 0.45s;
+    animation-delay: 0.02s;
+}
+
+.fire-mid {
+    width: 28px;
+    height: 34px;
+    bottom: 4px;
+    background: radial-gradient(ellipse 70% 100% at 50% 100%, #ffb74d 0%, #ff8a50 40%, transparent 75%);
+    animation-duration: 0.4s;
+    animation-delay: 0.05s;
+}
+
+.fire-layer4 {
+    width: 22px;
+    height: 28px;
+    bottom: 6px;
+    background: radial-gradient(ellipse 65% 100% at 50% 100%, #ffe082 0%, #ffb74d 45%, transparent 78%);
+    animation-duration: 0.37s;
+    animation-delay: 0.08s;
+}
+
+.fire-inner {
+    width: 16px;
+    height: 22px;
+    bottom: 8px;
+    background: radial-gradient(ellipse 60% 100% at 50% 100%, #fff8e1 0%, #ffe082 50%, transparent 80%);
+    animation-duration: 0.35s;
+    animation-delay: 0.1s;
+}
+
+@keyframes fireFlicker {
+    0% {
+        transform: translateX(-50%) scaleX(1) scaleY(1);
+        filter: brightness(1);
+    }
+    100% {
+        transform: translateX(-50%) scaleX(1.08) scaleY(1.05);
+        filter: brightness(1.15);
+    }
+}
+
+/* 火の粉（炎の大きさに応じて立ち上る高さを変更） */
+.sparks {
+    --spark-rise: calc(-52px * var(--fire-scale));
+    position: absolute;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 50px;
+    min-height: 55px;
+    height: calc(55px + 52px * (var(--fire-scale) - 1));
+    pointer-events: none;
+    z-index: 2;
+}
+
+.spark {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #ffeb3b 0%, #ff9800 60%, transparent 100%);
+    box-shadow: 0 0 6px #ff9800;
+    bottom: 0;
+    left: 50%;
+    opacity: 0;
+    animation: sparkFly 1.8s ease-out infinite;
+}
+
+.spark:nth-child(1) { left: 35%; animation-delay: 0s; animation-duration: 1.6s; }
+.spark:nth-child(2) { left: 52%; animation-delay: 0.2s; animation-duration: 1.9s; }
+.spark:nth-child(3) { left: 68%; animation-delay: 0.4s; animation-duration: 1.5s; }
+.spark:nth-child(4) { left: 42%; animation-delay: 0.55s; animation-duration: 2s; }
+.spark:nth-child(5) { left: 58%; animation-delay: 0.7s; animation-duration: 1.7s; }
+.spark:nth-child(6) { left: 28%; animation-delay: 0.9s; animation-duration: 1.8s; }
+.spark:nth-child(7) { left: 72%; animation-delay: 0.15s; animation-duration: 2.1s; }
+.spark:nth-child(8) { left: 48%; animation-delay: 0.35s; animation-duration: 1.4s; }
+.spark:nth-child(9) { left: 62%; animation-delay: 0.6s; animation-duration: 1.75s; }
+.spark:nth-child(10) { left: 38%; animation-delay: 0.8s; animation-duration: 1.95s; }
+.spark:nth-child(11) { left: 55%; animation-delay: 0.25s; animation-duration: 1.55s; }
+.spark:nth-child(12) { left: 45%; animation-delay: 0.5s; animation-duration: 1.85s; }
+.spark:nth-child(13) { left: 65%; animation-delay: 0.75s; animation-duration: 1.65s; }
+.spark:nth-child(14) { left: 32%; animation-delay: 0.45s; animation-duration: 2.05s; }
+.spark:nth-child(15) { left: 50%; animation-delay: 0.1s; animation-duration: 1.7s; }
+
+@keyframes sparkFly {
+    0% {
+        opacity: 0;
+        transform: translate(0, 0) scale(0.5);
+    }
+    15% {
+        opacity: 0.9;
+        transform: translate(0, -8px) scale(1);
+    }
+    100% {
+        opacity: 0;
+        transform: translate(var(--spark-dx, 0), var(--spark-rise, -52px)) scale(0.3);
+    }
+}
+
+.spark:nth-child(1) { --spark-dx: -6px; }
+.spark:nth-child(2) { --spark-dx: 4px; }
+.spark:nth-child(3) { --spark-dx: -8px; }
+.spark:nth-child(4) { --spark-dx: 7px; }
+.spark:nth-child(5) { --spark-dx: -3px; }
+.spark:nth-child(6) { --spark-dx: -9px; }
+.spark:nth-child(7) { --spark-dx: 8px; }
+.spark:nth-child(8) { --spark-dx: 2px; }
+.spark:nth-child(9) { --spark-dx: -5px; }
+.spark:nth-child(10) { --spark-dx: 6px; }
+.spark:nth-child(11) { --spark-dx: -4px; }
+.spark:nth-child(12) { --spark-dx: 3px; }
+.spark:nth-child(13) { --spark-dx: -7px; }
+.spark:nth-child(14) { --spark-dx: 5px; }
+.spark:nth-child(15) { --spark-dx: 0px; }
 
 /* メインアクション: 学習を記録する */
 .main-action {

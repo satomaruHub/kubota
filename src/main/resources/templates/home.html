@@ -11,6 +11,18 @@
 <body>
   <div class="container">
     <header class="header">
+      <!-- 今月の学習時間で姿が変わるキャラクター（3時間おき・10段階進化） -->
+      <div class="header-character-wrap"
+        th:with="min=${dashboardStats != null ? dashboardStats.thisMonthExp : 0},
+                  stage=${(min >= 1620) ? 9 : (min >= 1440) ? 8 : (min >= 1260) ? 7 : (min >= 1080) ? 6 : (min >= 900) ? 5 : (min >= 720) ? 4 : (min >= 540) ? 3 : (min >= 360) ? 2 : (min >= 180) ? 1 : 0},
+                  stageName=${(min >= 1620) ? 'レジェンド' : (min >= 1440) ? 'グランドマスター' : (min >= 1260) ? 'マスター' : (min >= 1080) ? 'エキスパート' : (min >= 900) ? 'べんきょうや' : (min >= 720) ? 'けんしゅう' : (min >= 540) ? 'みならい' : (min >= 360) ? 'ひな' : (min >= 180) ? 'ひよこ' : 'たまご'}">
+        <div class="header-character" th:attr="data-stage=${stage}"
+          th:title="${'今月 ' + min + ' 分学習（' + stageName + '）'}">
+          <span class="character-body" aria-hidden="true"></span>
+          <span class="character-crown" aria-hidden="true" th:if="${stage >= 8}"></span>
+        </div>
+        <span class="character-label" th:text="${stageName}">たまご</span>
+      </div>
       <div class="header-left">
         <span class="user-name" th:text="${sessionUser.loginId + ' さん'}">ユーザー名</span>
         <span class="level-badge" th:text="'Lv.' + ${dashboardStats.level}">Lv.1</span>
@@ -37,6 +49,29 @@
     <main class="panel">
       <!-- ホームタブ: 学習記録・今月スタッツ・ギルド速報 -->
       <section th:if="${activeTab == 'learning'}">
+        <div class="campfire-wrap" th:style="'--month-exp: ' + ${dashboardStats != null ? dashboardStats.thisMonthExp : 0}">
+          <div class="campfire">
+            <div class="campfire-logs" aria-hidden="true">
+              <span class="log log-3"></span>
+              <span class="log log-4"></span>
+              <span class="log log-5"></span>
+            </div>
+            <div class="fire-wrap">
+              <div class="fire fire-outer" aria-hidden="true"></div>
+              <div class="fire fire-layer2" aria-hidden="true"></div>
+              <div class="fire fire-mid" aria-hidden="true"></div>
+              <div class="fire fire-layer4" aria-hidden="true"></div>
+              <div class="fire fire-inner" aria-hidden="true"></div>
+            </div>
+            <div class="sparks" aria-hidden="true">
+              <span class="spark"></span><span class="spark"></span><span class="spark"></span>
+              <span class="spark"></span><span class="spark"></span><span class="spark"></span>
+              <span class="spark"></span><span class="spark"></span><span class="spark"></span>
+              <span class="spark"></span><span class="spark"></span><span class="spark"></span>
+              <span class="spark"></span><span class="spark"></span><span class="spark"></span>
+            </div>
+          </div>
+        </div>
         <div class="main-action">
           <button type="button" class="btn-record" id="openRecordModal">学習を記録する</button>
         </div>
