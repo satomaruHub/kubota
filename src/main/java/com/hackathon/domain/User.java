@@ -33,6 +33,10 @@ public class User {
     @Column(name = "password_hash", nullable = false, length = 255)
     private String passwordHash;
 
+    /** アイコン画像のファイル名（例: 123.png）。未設定時は null */
+    @Column(name = "icon_file_name", length = 255)
+    private String iconFileName;
+
     /**
      * ログインIDとパスワードハッシュを指定してユーザーを生成する。
      *

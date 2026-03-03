@@ -4,7 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 /**
- * ギルドハブ用：メンバー1件（レベル・今月EXP・ステータス）。
+ * ギルドハブ用：メンバー1件（レベル・今月EXP・ステータス・アイコン）。
  */
 @Getter
 @AllArgsConstructor
@@ -18,4 +18,6 @@ public class GuildMemberContribution {
     private final long monthlyExp;
     /** 例: "本日完了" / "学習中" */
     private final String status;
+    /** アイコン画像のファイル名（未設定時は null） */
+    private final String iconFileName;
 }

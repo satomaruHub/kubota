@@ -45,12 +45,12 @@ http://localhost:8080/
 
 ### 4. 動作確認
 
-####データの中身を確認
+#### データの中身を確認
 
 PGPASSWORD="${POSTGRES_PASSWORD:-password}" psql -h "${POSTGRES_HOST:-localhost}" -U "${POSTGRES_USER:-user}" -d "${POSTGRES_DB:-hackathon_db}" -c "
-SELECT id, login_id FROM users;
+SELECT * FROM users;
 SELECT * FROM learning_records;
-SELECT id, name, owner_id FROM guilds;
+SELECT * FROM guilds;
 SELECT * FROM guild_members;
 "
 

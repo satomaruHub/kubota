@@ -39,7 +39,7 @@ public class LoginSuccessHandler implements AuthenticationSuccessHandler {
         String loginId = authentication.getName();
         userRepository.findByLoginId(loginId).ifPresent(user -> {
             HttpSession session = request.getSession(true);
-            session.setAttribute(SESSION_ATTRIBUTE_USER, new SessionUser(user.getId(), user.getLoginId()));
+            session.setAttribute(SESSION_ATTRIBUTE_USER, new SessionUser(user.getId(), user.getLoginId(), user.getIconFileName()));
         });
         response.sendRedirect(request.getContextPath() + "/home");
     }

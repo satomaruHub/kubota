@@ -151,7 +151,7 @@ public class GuildService {
             int level = learningService.getLevelInfo(totalMinutes)[0];
             long monthlyExp = learningService.getThisMonthExpByUserId(uid);
             String status = learningService.hasRecordedToday(uid) ? "本日完了" : "学習中";
-            result.add(new GuildMemberContribution(m.getUser().getLoginId(), level, monthlyExp, status));
+            result.add(new GuildMemberContribution(m.getUser().getLoginId(), level, monthlyExp, status, m.getUser().getIconFileName()));
         }
         result.sort(Comparator.comparingLong(GuildMemberContribution::getMonthlyExp).reversed());
         return result;

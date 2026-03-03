@@ -84,6 +84,12 @@ body {
   margin-top: 0.25rem;
 }
 
+.form-hint {
+  color: #9ca3af;
+  font-size: 0.8rem;
+  margin-top: 0.25rem;
+}
+
 .buttons {
   margin-top: 1.5rem;
   display: flex;

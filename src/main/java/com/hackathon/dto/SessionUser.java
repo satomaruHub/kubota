@@ -20,4 +20,7 @@ public class SessionUser implements Serializable {
 
     /** ログインID */
     private final String loginId;
+
+    /** アイコン画像のファイル名（未設定時は null） */
+    private final String iconFileName;
 }

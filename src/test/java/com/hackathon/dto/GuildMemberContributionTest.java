@@ -12,10 +12,11 @@ class GuildMemberContributionTest {
     @Test
     void constructor_andGetters() {
         GuildMemberContribution dto = new GuildMemberContribution(
-                "user1", 5, 120L, "本日完了");
+                "user1", 5, 120L, "本日完了", "1.png");
         assertThat(dto.getLoginId()).isEqualTo("user1");
         assertThat(dto.getLevel()).isEqualTo(5);
         assertThat(dto.getMonthlyExp()).isEqualTo(120L);
         assertThat(dto.getStatus()).isEqualTo("本日完了");
+        assertThat(dto.getIconFileName()).isEqualTo("1.png");
     }
 }
