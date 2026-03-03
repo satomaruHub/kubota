@@ -421,7 +421,9 @@ body {
 /* キャンプファイヤー（学習時間に応じて炎の大きさが変化） */
 .campfire-wrap {
     --month-exp: 0;
-    --fire-scale: min(2, (var(--month-exp) / 2000) * 2);
+    /* 2000分で最大2倍。sqrtで最初は大きくなりやすく、だんだん大きくなりにくく */
+    --fire-scale: min(2, (var(--month-exp) / 2000) * 2); /* フォールバック: 比例 */
+    --fire-scale: min(2, calc(2 * sqrt(var(--month-exp) / 2000)));
     text-align: center;
     padding: 1rem 0 0.5rem;
 }
@@ -438,39 +440,51 @@ body {
     bottom: 0;
     left: 50%;
     transform: translateX(-50%);
-    width: 100%;
-    height: 14px;
+    width: 88px;
+    height: 28px;
     z-index: 1;
 }
 
+/* 薪1本：細長い丸太（横から見た円柱・写真イメージ） */
 .campfire-logs .log {
     position: absolute;
     bottom: 0;
-    height: 10px;
-    border-radius: 2px;
-    background: linear-gradient(180deg, #5d4037 0%, #3e2723 100%);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.1);
-}
-
-.campfire-logs .log-left {
-    left: 2px;
-    width: 28px;
-    transform: rotate(-28deg);
-    transform-origin: right center;
-}
-
-.campfire-logs .log-right {
-    right: 2px;
-    width: 28px;
-    transform: rotate(28deg);
-    transform-origin: left center;
-}
-
-.campfire-logs .log-center {
-    left: 50%;
-    transform: translateX(-50%);
-    width: 24px;
     height: 8px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #6d4c41 0%, #4e342e 40%, #3e2723 100%);
+    box-shadow:
+        inset 0 1px 2px rgba(255,255,255,0.1),
+        inset 0 -1px 2px rgba(0,0,0,0.25),
+        0 1px 3px rgba(0,0,0,0.2);
+}
+
+/* 3本の薪：向きをばらして交差するように配置 */
+/* log-3: ほぼ垂直・中央 */
+.campfire-logs .log-3 {
+    left: 50%;
+    transform: translateX(-50%) rotate(-87deg);
+    bottom: 0;
+    width: 32px;
+    z-index: 2;
+}
+
+/* log-4, log-5: 左右に離して「ハ」の字（交差しない） */
+.campfire-logs .log-4 {
+    left: 8px;
+    bottom: 4px;
+    width: 28px;
+    transform: rotate(-30deg);
+    transform-origin: center center;
+    z-index: 3;
+}
+
+.campfire-logs .log-5 {
+    right: 8px;
+    bottom: 4px;
+    width: 28px;
+    transform: rotate(30deg);
+    transform-origin: center center;
+    z-index: 3;
 }
 
 .fire-wrap {
@@ -501,6 +515,16 @@ body {
     animation-duration: 0.5s;
 }
 
+.fire-layer2 {
+    width: 36px;
+    height: 42px;
+    bottom: 2px;
+    background: radial-gradient(ellipse 75% 100% at 50% 100%, #ff8a50 0%, #e94560 38%, transparent 72%);
+    opacity: 0.95;
+    animation-duration: 0.45s;
+    animation-delay: 0.02s;
+}
+
 .fire-mid {
     width: 28px;
     height: 34px;
@@ -508,6 +532,15 @@ body {
     background: radial-gradient(ellipse 70% 100% at 50% 100%, #ffb74d 0%, #ff8a50 40%, transparent 75%);
     animation-duration: 0.4s;
     animation-delay: 0.05s;
+}
+
+.fire-layer4 {
+    width: 22px;
+    height: 28px;
+    bottom: 6px;
+    background: radial-gradient(ellipse 65% 100% at 50% 100%, #ffe082 0%, #ffb74d 45%, transparent 78%);
+    animation-duration: 0.37s;
+    animation-delay: 0.08s;
 }
 
 .fire-inner {
@@ -530,14 +563,16 @@ body {
     }
 }
 
-/* 火の粉 */
+/* 火の粉（炎の大きさに応じて立ち上る高さを変更） */
 .sparks {
+    --spark-rise: calc(-52px * var(--fire-scale));
     position: absolute;
     bottom: 18px;
     left: 50%;
     transform: translateX(-50%);
     width: 50px;
-    height: 55px;
+    min-height: 55px;
+    height: calc(55px + 52px * (var(--fire-scale) - 1));
     pointer-events: none;
     z-index: 2;
 }
@@ -582,7 +617,7 @@ body {
     }
     100% {
         opacity: 0;
-        transform: translate(var(--spark-dx, 0), -52px) scale(0.3);
+        transform: translate(var(--spark-dx, 0), var(--spark-rise, -52px)) scale(0.3);
     }
 }
 
