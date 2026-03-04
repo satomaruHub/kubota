@@ -10,6 +10,7 @@ import com.hackathon.dto.RegisterForm;
 import com.hackathon.dto.SessionUser;
 import com.hackathon.repository.UserRepository;
 import com.hackathon.service.GuildService;
+import com.hackathon.service.IconStorageService;
 import com.hackathon.service.LearningService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -24,9 +25,12 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.web.bind.annotation.SessionAttribute;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.io.IOException;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.List;
@@ -54,6 +58,9 @@ public class HomeController {
 
     /** ギルドサービス */
     private final GuildService guildService;
+
+    /** アイコン保存サービス */
+    private final IconStorageService iconStorageService;
 
     /**
      * ルートパスを /index にリダイレクトする。
@@ -276,8 +283,10 @@ public class HomeController {
 
     /**
      * 新規登録を処理する。バリデーションエラー・重複ログインID・その他例外時は適宜エラー表示またはリダイレクト。
+     * アイコンが送信された場合は保存し、ユーザーに紐付ける。
      *
      * @param form 登録フォーム
+     * @param icon アイコン画像（任意）
      * @param bindingResult バリデーション結果
      * @param redirectAttributes リダイレクト用属性
      * @return ビュー名またはリダイレクト先
@@ -285,6 +294,7 @@ public class HomeController {
     @PostMapping("/register")
     public String register(
             @ModelAttribute("registerForm") @Valid RegisterForm form,
+            @RequestParam(name = "icon", required = false) MultipartFile icon,
             BindingResult bindingResult,
             RedirectAttributes redirectAttributes) {
         if (bindingResult.hasErrors()) {
@@ -296,7 +306,22 @@ public class HomeController {
                 return "redirect:/register";
             }
             String passwordHash = passwordEncoder.encode(form.getPassword());
-            userRepository.save(new User(form.getLoginId(), passwordHash));
+            User user = new User(form.getLoginId(), passwordHash);
+            user = userRepository.save(user);
+            if (icon != null && !icon.isEmpty()) {
+                try {
+                    String fileName = iconStorageService.saveIcon(user.getId(), icon);
+                    if (fileName != null) {
+                        user.setIconFileName(fileName);
+                        userRepository.save(user);
+                    }
+                } catch (IllegalArgumentException e) {
+                    log.debug("Icon validation failed at registration: {}", e.getMessage());
+                    redirectAttributes.addFlashAttribute("iconError", e.getMessage());
+                } catch (IOException e) {
+                    log.warn("Icon save failed at registration for loginId={}", form.getLoginId(), e);
+                }
+            }
         } catch (Exception e) {
             log.warn("Registration failed for loginId={}", form.getLoginId(), e);
             redirectAttributes.addAttribute("error", "server");
@@ -304,5 +329,45 @@ public class HomeController {
         }
         redirectAttributes.addAttribute("registered", true);
         return "redirect:/index";
+    }
+
+    /**
+     * ログインユーザーのアイコンを更新する。未ログイン時は /index にリダイレクトする。
+     *
+     * @param sessionUser セッションのユーザー
+     * @param icon アップロードするアイコン画像
+     * @param session HTTP セッション（更新後の SessionUser を格納するため）
+     * @param redirectAttributes リダイレクト用属性
+     * @return リダイレクト先
+     */
+    @PostMapping("/home/icon")
+    public String updateIcon(
+            @SessionAttribute(name = LoginSuccessHandler.SESSION_ATTRIBUTE_USER, required = false) SessionUser sessionUser,
+            @RequestParam(name = "icon", required = false) MultipartFile icon,
+            HttpSession session,
+            RedirectAttributes redirectAttributes) {
+        if (sessionUser == null) {
+            return "redirect:/index";
+        }
+        if (icon == null || icon.isEmpty()) {
+            redirectAttributes.addFlashAttribute("iconError", "画像を選択してください");
+            return "redirect:/home";
+        }
+        try {
+            User user = userRepository.findById(sessionUser.getId()).orElseThrow();
+            String fileName = iconStorageService.saveIcon(user.getId(), icon);
+            if (fileName != null) {
+                user.setIconFileName(fileName);
+                userRepository.save(user);
+                session.setAttribute(LoginSuccessHandler.SESSION_ATTRIBUTE_USER,
+                        new SessionUser(user.getId(), user.getLoginId(), user.getIconFileName()));
+            }
+        } catch (IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute("iconError", e.getMessage());
+        } catch (IOException e) {
+            log.warn("Icon save failed for userId={}", sessionUser.getId(), e);
+            redirectAttributes.addFlashAttribute("iconError", "アイコンの保存に失敗しました");
+        }
+        return "redirect:/home";
     }
 }

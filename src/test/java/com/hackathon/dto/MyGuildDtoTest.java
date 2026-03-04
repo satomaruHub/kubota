@@ -14,7 +14,7 @@ class MyGuildDtoTest {
     @Test
     void constructor_andGetters() {
         GuildMemberContribution member = new GuildMemberContribution(
-                "user1", 3, 100L, "本日完了");
+                "user1", 3, 100L, "本日完了", null);
         GuildPostDto post = new GuildPostDto(
                 "user2", "投稿", Instant.now());
         MyGuildDto dto = new MyGuildDto(

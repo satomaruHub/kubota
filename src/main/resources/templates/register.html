@@ -13,7 +13,8 @@
     <div class="auth-panel">
       <h1>新規登録</h1>
       <p th:if="${error}" class="error" th:text="${error}"></p>
-      <form method="post" action="/register" th:object="${registerForm}">
+      <p th:if="${iconError}" class="error" th:text="${iconError}"></p>
+      <form method="post" action="/register" th:object="${registerForm}" enctype="multipart/form-data">
         <input th:if="${_csrf != null}" type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
         <div class="form-group">
           <label for="loginId">ログインID</label>
@@ -24,6 +25,11 @@
           <label for="password">パスワード</label>
           <input type="password" id="password" name="password" th:field="*{password}" autocomplete="new-password" placeholder="パスワードを入力" />
           <p th:if="${#fields.hasErrors('password')}" class="field-error" th:errors="*{password}"></p>
+        </div>
+        <div class="form-group">
+          <label for="icon">アイコン（任意）</label>
+          <input type="file" id="icon" name="icon" accept="image/jpeg,image/png,image/gif" />
+          <p class="form-hint">JPEG / PNG / GIF、2MB 以下</p>
         </div>
         <div class="buttons">
           <button type="submit" class="button primary">登録する</button>

@@ -11,19 +11,30 @@
 <body>
   <div class="container">
     <header class="header">
-      <!-- 今月の学習時間で姿が変わるキャラクター（3時間おき・10段階進化） -->
-      <div class="header-character-wrap"
-        th:with="min=${dashboardStats != null ? dashboardStats.thisMonthExp : 0},
-                  stage=${(min >= 1620) ? 9 : (min >= 1440) ? 8 : (min >= 1260) ? 7 : (min >= 1080) ? 6 : (min >= 900) ? 5 : (min >= 720) ? 4 : (min >= 540) ? 3 : (min >= 360) ? 2 : (min >= 180) ? 1 : 0},
-                  stageName=${(min >= 1620) ? 'レジェンド' : (min >= 1440) ? 'グランドマスター' : (min >= 1260) ? 'マスター' : (min >= 1080) ? 'エキスパート' : (min >= 900) ? 'べんきょうや' : (min >= 720) ? 'けんしゅう' : (min >= 540) ? 'みならい' : (min >= 360) ? 'ひな' : (min >= 180) ? 'ひよこ' : 'たまご'}">
-        <div class="header-character" th:attr="data-stage=${stage}"
-          th:title="${'今月 ' + min + ' 分学習（' + stageName + '）'}">
-          <span class="character-body" aria-hidden="true"></span>
-          <span class="character-crown" aria-hidden="true" th:if="${stage >= 8}"></span>
-        </div>
-        <span class="character-label" th:text="${stageName}">たまご</span>
-      </div>
       <div class="header-left">
+        <div class="header-user-icon-wrap">
+          <form id="header-icon-form" th:action="@{/home/icon}" method="post" enctype="multipart/form-data" class="header-icon-form">
+            <input th:if="${_csrf != null}" type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+            <input type="file" id="header-icon-input" name="icon" accept="image/jpeg,image/png,image/gif" class="header-icon-input" />
+            <button type="button" id="header-icon-trigger" class="header-icon-trigger" aria-label="アイコンを変更">
+              <img th:if="${sessionUser.iconFileName}" th:src="@{/images/icons/}+${sessionUser.iconFileName}"
+                th:alt="${sessionUser.loginId + ' さんのアイコン'}" class="header-user-icon" width="40" height="40"
+                th:onerror="this.src=@{/images/default-avatar.svg};this.onerror=null" />
+              <img th:unless="${sessionUser.iconFileName}" th:src="@{/images/default-avatar.svg}"
+                th:alt="${sessionUser.loginId + ' さんのアイコン'}" class="header-user-icon" width="40" height="40" />
+            </button>
+          </form>
+          <div id="icon-change-dialog" class="icon-change-dialog hidden" role="dialog" aria-modal="true" aria-labelledby="icon-change-dialog-title">
+            <div class="icon-change-dialog-backdrop"></div>
+            <div class="icon-change-dialog-panel">
+              <p id="icon-change-dialog-title" class="icon-change-dialog-message">アイコンを変更しますか？</p>
+              <div class="icon-change-dialog-buttons">
+                <button type="button" class="button primary icon-change-dialog-confirm">変更する</button>
+                <button type="button" class="button icon-change-dialog-cancel">キャンセル</button>
+              </div>
+            </div>
+          </div>
+        </div>
         <span class="user-name" th:text="${sessionUser.loginId + ' さん'}">ユーザー名</span>
         <span class="level-badge" th:text="'Lv.' + ${dashboardStats.level}">Lv.1</span>
         <div class="level-gauge-wrap" th:if="${dashboardStats}">
@@ -35,10 +46,11 @@
           </div>
         </div>
       </div>
+      <p th:if="${iconError}" class="header-icon-error" th:text="${iconError}"></p>
       <a href="/logout" class="button">ログアウト</a>
     </header>
 
-    <nav class="tabs">
+    <nav class="tabs" id="main-tabs">
       <a th:href="@{/home(tab='learning')}" th:classappend="${activeTab == 'learning'} ? 'active' : ''">ホーム</a>
       <a th:href="@{/home(tab='guild', guildQuery=${guildQuery})}"
         th:classappend="${activeTab == 'guild'} ? 'active' : ''">ギルド</a>
@@ -48,8 +60,9 @@
 
     <main class="panel">
       <!-- ホームタブ: 学習記録・今月スタッツ・ギルド速報 -->
-      <section th:if="${activeTab == 'learning'}">
-        <div class="campfire-wrap" th:style="'--month-exp: ' + ${dashboardStats != null ? dashboardStats.thisMonthExp : 0}">
+      <section id="learning-section" th:if="${activeTab == 'learning'}">
+        <div class="campfire-wrap"
+          th:style="'--month-exp: ' + ${dashboardStats != null ? dashboardStats.thisMonthExp : 0}">
           <div class="campfire">
             <div class="campfire-logs" aria-hidden="true">
               <span class="log log-3"></span>
@@ -92,6 +105,15 @@
           <p th:if="${dashboardStats.guildWorldRank > 0}">現在、所属ギルドは世界ランキング <span class="rank"
               th:text="${dashboardStats.guildWorldRank}">0</span> 位！</p>
           <p th:if="${dashboardStats.guildWorldRank == 0}">ギルドに参加するとランキングに参加できます。</p>
+        </div>
+        <div class="campfire-members" id="campfire-members" th:if="${myGuild != null && !myGuild.members.isEmpty()}">
+          <div th:each="m : ${myGuild.members}" class="campfire-member-avatar" th:title="${m.loginId}">
+            <img th:if="${m.iconFileName}" th:src="@{/images/icons/}+${m.iconFileName}"
+              th:alt="${m.loginId + ' さんのアイコン'}" width="40" height="40" loading="lazy"
+              th:onerror="this.src=@{/images/default-avatar.svg};this.onerror=null" />
+            <img th:unless="${m.iconFileName}" th:src="@{/images/default-avatar.svg}"
+              th:alt="${m.loginId + ' さんのアイコン'}" width="40" height="40" loading="lazy" />
+          </div>
         </div>
       </section>
 
@@ -230,46 +252,16 @@
     <span id="levelUpSub" class="levelup-sub hidden"></span>
   </div>
 
+  <!-- サーバーから渡すデータ（Thymeleaf）。home.js が参照する -->
   <script th:inline="javascript">
-    (function () {
-      var modal = document.getElementById('recordModal');
-      var openBtn = document.getElementById('openRecordModal');
-      var closeBtn = document.getElementById('closeRecordModal');
-      var cancelBtn = document.getElementById('cancelRecord');
-      function openModal() { if (modal) modal.classList.add('show'); }
-      function closeModal() { if (modal) modal.classList.remove('show'); }
-      if (openBtn) openBtn.addEventListener('click', openModal);
-      if (closeBtn) closeBtn.addEventListener('click', closeModal);
-      if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
-      if (modal) modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
-
-      /* Flash: 記録後の EXP GET と LEVEL UP 演出 */
-      var recordedExp = /*[[${recordedExp}]]*/ null;
-      var levelUp = /*[[${levelUp}]]*/ false;
-      var newLevel = /*[[${newLevel}]]*/ null;
-      var expToNextLevel = /*[[${expToNextLevel}]]*/ null;
-      if (recordedExp != null && recordedExp > 0) {
-        var toast = document.getElementById('expToast');
-        var text = document.getElementById('expToastText');
-        var levelUpEl = document.getElementById('levelUpToast');
-        var levelUpSub = document.getElementById('levelUpSub');
-        if (toast && text) {
-          text.textContent = recordedExp + ' 分入力 → ' + recordedExp + ' EXP GET!';
-          if (levelUp && levelUpEl && levelUpSub) {
-            levelUpEl.classList.remove('hidden');
-            levelUpSub.textContent = '次のレベルまで ' + (expToNextLevel != null ? expToNextLevel : '') + ' EXP';
-            levelUpSub.classList.remove('hidden');
-          }
-          toast.classList.remove('hidden');
-          setTimeout(function () {
-            toast.classList.add('hidden');
-            if (levelUpEl) levelUpEl.classList.add('hidden');
-            if (levelUpSub) levelUpSub.classList.add('hidden');
-          }, 3500);
-        }
-      }
-    })();
+    window.__HOME_PAGE_DATA__ = {
+      recordedExp: /*[[${recordedExp}]]*/ null,
+      levelUp: /*[[${levelUp}]]*/ false,
+      newLevel: /*[[${newLevel}]]*/ null,
+      expToNextLevel: /*[[${expToNextLevel}]]*/ null
+    };
   </script>
+  <script th:src="@{/js/home.js}" src="/js/home.js"></script>
 </body>
 
 </html>
