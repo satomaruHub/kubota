@@ -104,6 +104,7 @@ public class HomeController {
         model.addAttribute("sessionUser", sessionUser);
         long totalMinutes = learningService.getTotalMinutesByUserId(sessionUser.getId());
         model.addAttribute("totalLearningMinutes", totalMinutes);
+        model.addAttribute("currentStreak", learningService.getCurrentStreak(sessionUser.getId()));
 
         int[] levelInfo = learningService.getLevelInfo(totalMinutes);
         long thisMonthExp = learningService.getThisMonthExpByUserId(sessionUser.getId());
@@ -257,6 +258,28 @@ public class HomeController {
         }
         User user = userRepository.findById(sessionUser.getId()).orElseThrow();
         guildService.postToGuild(guildId, user, message);
+        redirectAttributes.addAttribute("tab", "guild");
+        return "redirect:/home";
+    }
+
+    /**
+     * ギルドから脱退する。未ログインの場合は /index にリダイレクトする。
+     *
+     * @param sessionUser セッションのユーザー
+     * @param guildId 脱退するギルドID
+     * @param redirectAttributes リダイレクト用属性
+     * @return リダイレクト先
+     */
+    @PostMapping("/home/guild/leave/{guildId}")
+    public String leaveGuild(
+            @SessionAttribute(name = LoginSuccessHandler.SESSION_ATTRIBUTE_USER, required = false) SessionUser sessionUser,
+            @PathVariable Long guildId,
+            RedirectAttributes redirectAttributes) {
+        if (sessionUser == null) {
+            return "redirect:/index";
+        }
+        User user = userRepository.findById(sessionUser.getId()).orElseThrow();
+        guildService.leaveGuild(guildId, user);
         redirectAttributes.addAttribute("tab", "guild");
         return "redirect:/home";
     }

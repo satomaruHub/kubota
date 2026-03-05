@@ -99,6 +99,7 @@
             </span>
             <span class="stats-compare" th:if="${dashboardStats.lastMonthExp == 0}">先月は記録なし</span>
             <span class="countdown">今月あと <span th:text="${dashboardStats.daysLeftInMonth}">0</span> 日</span>
+            <span class="streak" th:if="${currentStreak != null && currentStreak > 0}">連続学習 <span th:text="${currentStreak}">0</span> 日目</span>
           </div>
         </div>
         <div class="guild-quick" th:classappend="${dashboardStats.guildWorldRank == 0} ? 'none' : ''">
@@ -114,6 +115,16 @@
             <img th:unless="${m.iconFileName}" th:src="@{/images/default-avatar.svg}"
               th:alt="${m.loginId + ' さんのアイコン'}" width="40" height="40" loading="lazy" />
           </div>
+        </div>
+        <div class="recent-records" th:if="${recentRecords != null && !recentRecords.isEmpty()}">
+          <h3>直近の学習記録</h3>
+          <ul class="recent-records-list">
+            <li th:each="r : ${recentRecords}" class="recent-record-item">
+              <span class="recent-record-date" th:text="${r.recordedAtFormatted}">日時</span>
+              <span class="recent-record-minutes" th:text="${r.minutes} + ' 分'">0 分</span>
+              <span class="recent-record-memo" th:if="${r.memo != null && !r.memo.isEmpty()}" th:text="${r.memo}">メモ</span>
+            </li>
+          </ul>
         </div>
       </section>
 
@@ -145,6 +156,11 @@
             <input th:if="${_csrf != null}" type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
             <input type="text" name="message" placeholder="今日も積み上げ完了！" maxlength="500" />
             <button type="submit" class="button primary">投稿</button>
+          </form>
+          <form th:action="@{/home/guild/leave/{gid}(gid=${myGuild.guildId})}" method="post" class="guild-leave-form"
+            th:onsubmit="return confirm('本当にこのギルドから脱退しますか？');">
+            <input th:if="${_csrf != null}" type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+            <button type="submit" class="button leave">ギルドから脱退する</button>
           </form>
         </div>
         <div th:if="${myGuild == null}">

@@ -2,6 +2,9 @@ package com.hackathon.repository;
 
 import com.hackathon.domain.GuildPost;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 
@@ -18,4 +21,13 @@ public interface GuildPostRepository extends JpaRepository<GuildPost, Long> {
      * @return 投稿リスト
      */
     List<GuildPost> findByGuildIdOrderByCreatedAtDesc(Long guildId, org.springframework.data.domain.Pageable pageable);
+
+    /**
+     * 指定ギルドに紐づく投稿をすべて削除する。
+     *
+     * @param guildId ギルドID
+     */
+    @Modifying
+    @Query("DELETE FROM GuildPost p WHERE p.guild.id = :guildId")
+    void deleteByGuildId(@Param("guildId") Long guildId);
 }

@@ -259,4 +259,38 @@ public class GuildService {
         }
         guildMemberRepository.save(new GuildMember(guild, user));
     }
+
+    /**
+     * 指定ユーザーを指定ギルドから脱退させる。オーナーが脱退する場合は、
+     * 他メンバーがいれば最古参加者を新オーナーにし、いなければギルドを削除する。
+     *
+     * @param guildId 脱退するギルドID
+     * @param user 脱退するユーザー
+     */
+    @Transactional
+    public void leaveGuild(Long guildId, User user) {
+        Optional<GuildMember> membershipOpt = guildMemberRepository.findByGuildIdAndUserId(guildId, user.getId());
+        if (membershipOpt.isEmpty()) {
+            return;
+        }
+        Guild guild = guildRepository.findById(guildId).orElseThrow();
+        boolean isOwner = guild.getOwner().getId().equals(user.getId());
+
+        if (isOwner) {
+            List<GuildMember> allMembers = guildMemberRepository.findByGuildId(guildId);
+            if (allMembers.size() == 1) {
+                guildPostRepository.deleteByGuildId(guildId);
+                guildMemberRepository.deleteByGuildId(guildId);
+                guildRepository.delete(guild);
+                return;
+            }
+            GuildMember newOwner = allMembers.stream()
+                    .filter(m -> !m.getUser().getId().equals(user.getId()))
+                    .min(Comparator.comparing(GuildMember::getJoinedAt))
+                    .orElseThrow();
+            guild.setOwner(newOwner.getUser());
+            guildRepository.save(guild);
+        }
+        guildMemberRepository.delete(membershipOpt.get());
+    }
 }

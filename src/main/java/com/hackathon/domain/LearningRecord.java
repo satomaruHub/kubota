@@ -9,11 +9,14 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 
 /**
  * 学習記録エンティティ。ユーザーの学習時間とメモを保持する。
@@ -58,5 +61,16 @@ public class LearningRecord {
         this.user = user;
         this.minutes = minutes;
         this.memo = memo;
+    }
+
+    /**
+     * 記録日時を「yyyy/MM/dd HH:mm」形式で返す（表示用）。
+     *
+     * @return フォーマット済みの日時文字列
+     */
+    @Transient
+    public String getRecordedAtFormatted() {
+        return recordedAt == null ? "" : DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm")
+                .format(recordedAt.atZone(ZoneId.systemDefault()));
     }
 }

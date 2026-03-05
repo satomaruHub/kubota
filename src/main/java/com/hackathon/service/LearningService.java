@@ -14,7 +14,9 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
+import java.util.Comparator;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * 学習記録に関する業務処理を提供するサービス。
@@ -102,6 +104,42 @@ public class LearningService {
      */
     public List<LearningRecord> getRecentRecords(Long userId, int limit) {
         return learningRecordRepository.findByUserIdOrderByRecordedAtDesc(userId, PageRequest.of(0, limit));
+    }
+
+    /**
+     * 指定ユーザーの連続学習日数（ストリーク）を返す。
+     * 今日を含む連続した「学習記録がある日」の日数をカウントする。今日記録がなければ 0。
+     *
+     * @param userId ユーザーID
+     * @return 連続学習日数（今日記録がなければ 0）
+     */
+    public int getCurrentStreak(Long userId) {
+        ZoneId zone = ZoneId.systemDefault();
+        List<LocalDate> recordedDates = learningRecordRepository
+                .findByUserIdOrderByRecordedAtDesc(userId, PageRequest.of(0, 365)).stream()
+                .map(r -> r.getRecordedAt().atZone(zone).toLocalDate())
+                .distinct()
+                .sorted(Comparator.reverseOrder())
+                .collect(Collectors.toList());
+        if (recordedDates.isEmpty()) {
+            return 0;
+        }
+        LocalDate today = LocalDate.now(zone);
+        if (!recordedDates.get(0).equals(today)) {
+            return 0;
+        }
+        int streak = 1;
+        LocalDate prev = today;
+        for (int i = 1; i < recordedDates.size(); i++) {
+            LocalDate d = recordedDates.get(i);
+            if (prev.minusDays(1).equals(d)) {
+                streak++;
+                prev = d;
+            } else {
+                break;
+            }
+        }
+        return streak;
     }
 
     /**

@@ -11,6 +11,9 @@ import com.hackathon.domain.User;
 import com.hackathon.dto.LearningRecordForm;
 import com.hackathon.repository.LearningRecordRepository;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -163,5 +166,55 @@ class LearningServiceTest {
                 .thenReturn(0L);
         boolean result = learningService.hasRecordedToday(1L);
         assertThat(result).isFalse();
+    }
+
+    /**
+     * getCurrentStreak で記録がない場合は 0 を返すこと。
+     */
+    @Test
+    void getCurrentStreak_whenNoRecords_returnsZero() {
+        when(learningRecordRepository.findByUserIdOrderByRecordedAtDesc(eq(1L), any(PageRequest.class)))
+                .thenReturn(List.of());
+        int result = learningService.getCurrentStreak(1L);
+        assertThat(result).isZero();
+    }
+
+    /**
+     * getCurrentStreak で直近の記録が今日でない場合は 0 を返すこと。
+     */
+    @Test
+    void getCurrentStreak_whenLatestNotToday_returnsZero() {
+        User user = new User("u", "hash");
+        user.setId(1L);
+        ZoneId zone = ZoneId.systemDefault();
+        LocalDate yesterday = LocalDate.now(zone).minusDays(1);
+        Instant inst = yesterday.atStartOfDay(zone).toInstant();
+        LearningRecord r = new LearningRecord(user, 10, null);
+        r.setRecordedAt(inst);
+        when(learningRecordRepository.findByUserIdOrderByRecordedAtDesc(eq(1L), any(PageRequest.class)))
+                .thenReturn(List.of(r));
+        int result = learningService.getCurrentStreak(1L);
+        assertThat(result).isZero();
+    }
+
+    /**
+     * getCurrentStreak で今日・昨日・一昨日と連続して記録がある場合は 3 を返すこと。
+     */
+    @Test
+    void getCurrentStreak_whenConsecutiveThreeDays_returnsThree() {
+        User user = new User("u", "hash");
+        user.setId(1L);
+        ZoneId zone = ZoneId.systemDefault();
+        LocalDate today = LocalDate.now(zone);
+        LearningRecord r1 = new LearningRecord(user, 10, null);
+        r1.setRecordedAt(today.atStartOfDay(zone).plusHours(12).toInstant());
+        LearningRecord r2 = new LearningRecord(user, 20, null);
+        r2.setRecordedAt(today.minusDays(1).atStartOfDay(zone).plusHours(12).toInstant());
+        LearningRecord r3 = new LearningRecord(user, 15, null);
+        r3.setRecordedAt(today.minusDays(2).atStartOfDay(zone).plusHours(12).toInstant());
+        when(learningRecordRepository.findByUserIdOrderByRecordedAtDesc(eq(1L), any(PageRequest.class)))
+                .thenReturn(List.of(r1, r2, r3));
+        int result = learningService.getCurrentStreak(1L);
+        assertThat(result).isEqualTo(3);
     }
 }

@@ -437,4 +437,91 @@ class GuildServiceTest {
 
         verify(guildPostRepository, never()).save(any());
     }
+
+    /**
+     * leaveGuild でメンバーでない場合は何もしないこと。
+     */
+    @Test
+    void leaveGuild_whenNotMember_doesNothing() {
+        User user = new User("u", "hash");
+        user.setId(1L);
+        when(guildMemberRepository.findByGuildIdAndUserId(10L, 1L)).thenReturn(Optional.empty());
+
+        guildService.leaveGuild(10L, user);
+
+        verify(guildMemberRepository, never()).delete(any());
+        verify(guildRepository, never()).delete(any());
+    }
+
+    /**
+     * leaveGuild でオーナー以外のメンバーが脱退する場合はメンバーシップのみ削除すること。
+     */
+    @Test
+    void leaveGuild_whenNotOwner_deletesMembershipOnly() {
+        User owner = new User("owner", "hash");
+        owner.setId(10L);
+        User member = new User("member", "hash");
+        member.setId(1L);
+        Guild guild = new Guild("G", null, owner);
+        guild.setId(10L);
+        GuildMember membership = new GuildMember(guild, member);
+        when(guildMemberRepository.findByGuildIdAndUserId(10L, 1L)).thenReturn(Optional.of(membership));
+        when(guildRepository.findById(10L)).thenReturn(Optional.of(guild));
+
+        guildService.leaveGuild(10L, member);
+
+        verify(guildMemberRepository).delete(membership);
+        verify(guildRepository, never()).delete(any());
+        verify(guildPostRepository, never()).deleteByGuildId(any());
+    }
+
+    /**
+     * leaveGuild でオーナーが一人のメンバーの場合、投稿・メンバー・ギルドを削除すること。
+     */
+    @Test
+    void leaveGuild_whenOwnerAndOnlyMember_deletesGuildAndPostsAndMembers() {
+        User owner = new User("owner", "hash");
+        owner.setId(1L);
+        Guild guild = new Guild("G", null, owner);
+        guild.setId(10L);
+        GuildMember membership = new GuildMember(guild, owner);
+        when(guildMemberRepository.findByGuildIdAndUserId(10L, 1L)).thenReturn(Optional.of(membership));
+        when(guildRepository.findById(10L)).thenReturn(Optional.of(guild));
+        when(guildMemberRepository.findByGuildId(10L)).thenReturn(List.of(membership));
+
+        guildService.leaveGuild(10L, owner);
+
+        verify(guildPostRepository).deleteByGuildId(10L);
+        verify(guildMemberRepository).deleteByGuildId(10L);
+        verify(guildRepository).delete(guild);
+    }
+
+    /**
+     * leaveGuild でオーナーに他メンバーがいる場合、最古参加者を新オーナーにしてからメンバーシップを削除すること。
+     */
+    @Test
+    void leaveGuild_whenOwnerWithOtherMembers_transfersOwnershipAndDeletesMembership() {
+        User owner = new User("owner", "hash");
+        owner.setId(1L);
+        User other = new User("other", "hash");
+        other.setId(2L);
+        Guild guild = new Guild("G", null, owner);
+        guild.setId(10L);
+        GuildMember ownerMembership = new GuildMember(guild, owner);
+        ownerMembership.setJoinedAt(Instant.EPOCH);
+        GuildMember otherMembership = new GuildMember(guild, other);
+        otherMembership.setJoinedAt(Instant.EPOCH.plusSeconds(3600));
+        when(guildMemberRepository.findByGuildIdAndUserId(10L, 1L)).thenReturn(Optional.of(ownerMembership));
+        when(guildRepository.findById(10L)).thenReturn(Optional.of(guild));
+        when(guildMemberRepository.findByGuildId(10L)).thenReturn(List.of(ownerMembership, otherMembership));
+        when(guildRepository.save(any(Guild.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        guildService.leaveGuild(10L, owner);
+
+        verify(guildRepository).save(any(Guild.class));
+        assertThat(guild.getOwner().getId()).isEqualTo(2L);
+        verify(guildMemberRepository).delete(ownerMembership);
+        verify(guildPostRepository, never()).deleteByGuildId(any());
+        verify(guildRepository, never()).delete(any());
+    }
 }
