@@ -16,6 +16,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 import com.hackathon.domain.User;
+import com.hackathon.dto.LearningChartData;
 import com.hackathon.dto.SessionUser;
 import com.hackathon.handler.LoginSuccessHandler;
 import com.hackathon.repository.UserRepository;
@@ -117,6 +118,8 @@ class HomeControllerTest {
             when(learningService.getThisMonthExpByUserId(1L)).thenReturn(50L);
             when(learningService.getLastMonthExpByUserId(1L)).thenReturn(30L);
             when(learningService.getRecentRecords(1L, 10)).thenReturn(List.of());
+            when(learningService.getDailyLearningChartForMonth(eq(1L), any(java.time.YearMonth.class)))
+                    .thenReturn(new LearningChartData(List.of("3/1", "3/2"), List.of(0L, 0L)));
             when(guildService.searchGuilds(null, 1L)).thenReturn(List.of());
             when(guildService.getGuildRanking()).thenReturn(List.of());
             when(guildService.getGuildRankingMonthly()).thenReturn(List.of());
@@ -143,6 +146,8 @@ class HomeControllerTest {
             when(learningService.getThisMonthExpByUserId(1L)).thenReturn(0L);
             when(learningService.getLastMonthExpByUserId(1L)).thenReturn(0L);
             when(learningService.getRecentRecords(1L, 10)).thenReturn(List.of());
+            when(learningService.getDailyLearningChartForMonth(eq(1L), any(java.time.YearMonth.class)))
+                    .thenReturn(new LearningChartData(List.of("3/1", "3/2"), List.of(0L, 0L)));
             when(guildService.searchGuilds(null, 1L)).thenReturn(List.of());
             when(guildService.getGuildRanking()).thenReturn(List.of());
             when(guildService.getGuildRankingMonthly()).thenReturn(List.of());
@@ -156,47 +161,26 @@ class HomeControllerTest {
         }
 
         /**
-         * rankingType=monthly のとき月間ランキングが使用されること。
+         * ランキングタブでは月間ランキングが使用されること。
          */
         @Test
-        void home_withRankingTypeMonthly_usesMonthlyRanking() throws Exception {
+        void home_withRankingTab_usesMonthlyRanking() throws Exception {
             when(learningService.getTotalMinutesByUserId(1L)).thenReturn(0L);
             when(learningService.getLevelInfo(0L)).thenReturn(new int[]{1, 0, 100});
             when(learningService.getThisMonthExpByUserId(1L)).thenReturn(0L);
             when(learningService.getLastMonthExpByUserId(1L)).thenReturn(0L);
             when(learningService.getRecentRecords(1L, 10)).thenReturn(List.of());
+            when(learningService.getDailyLearningChartForMonth(eq(1L), any(java.time.YearMonth.class)))
+                    .thenReturn(new LearningChartData(List.of("3/1", "3/2"), List.of(0L, 0L)));
             when(guildService.searchGuilds(null, 1L)).thenReturn(List.of());
             when(guildService.getGuildRankingMonthly()).thenReturn(List.of());
             when(guildService.getMyGuildWorldRank(1L)).thenReturn(0);
             when(guildService.getMyGuild(1L)).thenReturn(Optional.empty());
 
-            mockMvc.perform(get("/home").param("tab", "ranking").param("rankingType", "monthly")
+            mockMvc.perform(get("/home").param("tab", "ranking")
                             .sessionAttr(LoginSuccessHandler.SESSION_ATTRIBUTE_USER, SESSION_USER))
-                    .andExpect(status().isOk())
-                    .andExpect(model().attribute("rankingType", "monthly"));
+                    .andExpect(status().isOk());
             verify(guildService).getGuildRankingMonthly();
-        }
-
-        /**
-         * rankingType=alltime のとき全体ランキングが使用されること。
-         */
-        @Test
-        void home_withRankingTypeAlltime_usesAlltimeRanking() throws Exception {
-            when(learningService.getTotalMinutesByUserId(1L)).thenReturn(0L);
-            when(learningService.getLevelInfo(0L)).thenReturn(new int[]{1, 0, 100});
-            when(learningService.getThisMonthExpByUserId(1L)).thenReturn(0L);
-            when(learningService.getLastMonthExpByUserId(1L)).thenReturn(0L);
-            when(learningService.getRecentRecords(1L, 10)).thenReturn(List.of());
-            when(guildService.searchGuilds(null, 1L)).thenReturn(List.of());
-            when(guildService.getGuildRanking()).thenReturn(List.of());
-            when(guildService.getMyGuildWorldRank(1L)).thenReturn(0);
-            when(guildService.getMyGuild(1L)).thenReturn(Optional.empty());
-
-            mockMvc.perform(get("/home").param("tab", "ranking").param("rankingType", "alltime")
-                            .sessionAttr(LoginSuccessHandler.SESSION_ATTRIBUTE_USER, SESSION_USER))
-                    .andExpect(status().isOk())
-                    .andExpect(model().attribute("rankingType", "alltime"));
-            verify(guildService).getGuildRanking();
         }
     }
 

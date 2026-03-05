@@ -50,6 +50,9 @@ public class GuildService {
     /** 学習サービス（今月EXP・本日完了判定） */
     private final LearningService learningService;
 
+    /** ギルドの最大メンバー数 */
+    public static final int MAX_GUILD_MEMBERS = 5;
+
     /**
      * ギルドランキング（歴代・メンバー合計学習時間の降順）を取得する。
      *
@@ -227,7 +230,9 @@ public class GuildService {
      */
     private GuildSearchResult toSearchResult(Guild g, Long currentUserId) {
         boolean joined = currentUserId != null && guildMemberRepository.existsByGuildIdAndUserId(g.getId(), currentUserId);
-        return new GuildSearchResult(g.getId(), g.getName(), g.getDescription(), g.getOwner().getLoginId(), joined);
+        int memberCount = guildMemberRepository.findByGuildId(g.getId()).size();
+        boolean full = memberCount >= MAX_GUILD_MEMBERS;
+        return new GuildSearchResult(g.getId(), g.getName(), g.getDescription(), g.getOwner().getLoginId(), joined, full);
     }
 
     /**
@@ -247,15 +252,21 @@ public class GuildService {
 
     /**
      * ユーザーを指定ギルドに参加させる。既に参加済みの場合は何もしない。
+     * 定員（{@value #MAX_GUILD_MEMBERS}人）に達している場合は {@link GuildFullException} をスローする。
      *
      * @param guildId ギルドID
      * @param user 参加するユーザー
+     * @throws GuildFullException ギルドが定員に達している場合
      */
     @Transactional
     public void joinGuild(Long guildId, User user) {
         Guild guild = guildRepository.findById(guildId).orElseThrow();
         if (guildMemberRepository.existsByGuildIdAndUserId(guildId, user.getId())) {
             return;
+        }
+        long memberCount = guildMemberRepository.findByGuildId(guildId).size();
+        if (memberCount >= MAX_GUILD_MEMBERS) {
+            throw new GuildFullException(MAX_GUILD_MEMBERS);
         }
         guildMemberRepository.save(new GuildMember(guild, user));
     }

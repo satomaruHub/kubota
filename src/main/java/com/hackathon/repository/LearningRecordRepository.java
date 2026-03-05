@@ -41,4 +41,14 @@ public interface LearningRecordRepository extends JpaRepository<LearningRecord, 
      */
     @Query("SELECT COALESCE(SUM(r.minutes), 0) FROM LearningRecord r WHERE r.user.id = :userId AND r.recordedAt >= :from AND r.recordedAt < :to")
     long sumMinutesByUserIdBetween(@Param("userId") Long userId, @Param("from") Instant from, @Param("to") Instant to);
+
+    /**
+     * 指定ユーザーの指定期間内の学習記録を記録日時昇順で取得する。
+     *
+     * @param userId ユーザーID
+     * @param from 開始日時（以上）
+     * @param to 終了日時（未満）
+     * @return 該当学習記録のリスト
+     */
+    List<LearningRecord> findByUserIdAndRecordedAtBetweenOrderByRecordedAtAsc(Long userId, Instant from, Instant to);
 }

@@ -2,6 +2,7 @@ package com.hackathon.service;
 
 import com.hackathon.domain.LearningRecord;
 import com.hackathon.domain.User;
+import com.hackathon.dto.LearningChartData;
 import com.hackathon.dto.LearningRecordForm;
 import com.hackathon.repository.LearningRecordRepository;
 import lombok.RequiredArgsConstructor;
@@ -14,8 +15,11 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -140,6 +144,36 @@ public class LearningService {
             }
         }
         return streak;
+    }
+
+    /**
+     * 指定した月の日別学習時間をグラフ用に取得する。ラベルは「3/1」「3/2」のような日付形式。
+     *
+     * @param userId ユーザーID
+     * @param yearMonth 対象年月
+     * @return その月の日別ラベルと分数のグラフデータ
+     */
+    public LearningChartData getDailyLearningChartForMonth(Long userId, YearMonth yearMonth) {
+        ZoneId zone = ZoneId.systemDefault();
+        Instant from = yearMonth.atDay(1).atStartOfDay(zone).toInstant();
+        Instant to = yearMonth.plusMonths(1).atDay(1).atStartOfDay(zone).toInstant();
+        List<LearningRecord> records = learningRecordRepository
+                .findByUserIdAndRecordedAtBetweenOrderByRecordedAtAsc(userId, from, to);
+        Map<LocalDate, Long> minutesByDate = records.stream()
+                .collect(Collectors.groupingBy(
+                        r -> r.getRecordedAt().atZone(zone).toLocalDate(),
+                        Collectors.summingLong(LearningRecord::getMinutes)));
+
+        DateTimeFormatter labelFormat = DateTimeFormatter.ofPattern("M/d");
+        int daysInMonth = yearMonth.lengthOfMonth();
+        List<String> labels = new ArrayList<>();
+        List<Long> data = new ArrayList<>();
+        for (int day = 1; day <= daysInMonth; day++) {
+            LocalDate d = yearMonth.atDay(day);
+            labels.add(d.format(labelFormat));
+            data.add(minutesByDate.getOrDefault(d, 0L));
+        }
+        return new LearningChartData(labels, data);
     }
 
     /**

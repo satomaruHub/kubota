@@ -8,10 +8,12 @@ import static org.mockito.Mockito.when;
 
 import com.hackathon.domain.LearningRecord;
 import com.hackathon.domain.User;
+import com.hackathon.dto.LearningChartData;
 import com.hackathon.dto.LearningRecordForm;
 import com.hackathon.repository.LearningRecordRepository;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.List;
@@ -216,5 +218,21 @@ class LearningServiceTest {
                 .thenReturn(List.of(r1, r2, r3));
         int result = learningService.getCurrentStreak(1L);
         assertThat(result).isEqualTo(3);
+    }
+
+    /**
+     * getDailyLearningChartForMonth が指定月の日別ラベルとデータを返すこと。
+     */
+    @Test
+    void getDailyLearningChartForMonth_returnsDailyDataForMonth() {
+        YearMonth march = YearMonth.of(2025, 3);
+        when(learningRecordRepository.findByUserIdAndRecordedAtBetweenOrderByRecordedAtAsc(eq(1L), any(Instant.class), any(Instant.class)))
+                .thenReturn(List.of());
+        LearningChartData result = learningService.getDailyLearningChartForMonth(1L, march);
+        assertThat(result.getLabels()).hasSize(31);
+        assertThat(result.getData()).hasSize(31);
+        assertThat(result.getLabels().get(0)).isEqualTo("3/1");
+        assertThat(result.getLabels().get(30)).isEqualTo("3/31");
+        assertThat(result.getData()).containsOnly(0L);
     }
 }

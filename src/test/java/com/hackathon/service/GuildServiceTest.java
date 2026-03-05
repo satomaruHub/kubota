@@ -1,6 +1,7 @@
 package com.hackathon.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
@@ -107,6 +108,7 @@ class GuildServiceTest {
         g.setId(1L);
         when(guildRepository.findAll()).thenReturn(List.of(g));
         when(guildMemberRepository.existsByGuildIdAndUserId(1L, 99L)).thenReturn(false);
+        when(guildMemberRepository.findByGuildId(1L)).thenReturn(List.of());
 
         List<GuildSearchResult> result = guildService.searchGuilds(null, 99L);
 
@@ -171,6 +173,7 @@ class GuildServiceTest {
         guild.setId(10L);
         when(guildRepository.findById(10L)).thenReturn(Optional.of(guild));
         when(guildMemberRepository.existsByGuildIdAndUserId(10L, 2L)).thenReturn(false);
+        when(guildMemberRepository.findByGuildId(10L)).thenReturn(List.of());
 
         guildService.joinGuild(10L, user);
 
@@ -192,6 +195,32 @@ class GuildServiceTest {
         guildService.joinGuild(10L, user);
 
         verify(guildMemberRepository).existsByGuildIdAndUserId(10L, 2L);
+        verify(guildMemberRepository, never()).save(any());
+    }
+
+    /**
+     * joinGuild で定員に達している場合は GuildFullException をスローし、保存しないこと。
+     */
+    @Test
+    void joinGuild_whenGuildFull_throwsGuildFullException() {
+        User user = new User("u", "hash");
+        user.setId(2L);
+        User owner = new User("owner", "hash");
+        owner.setId(1L);
+        Guild guild = new Guild("G", null, owner);
+        guild.setId(10L);
+        when(guildRepository.findById(10L)).thenReturn(Optional.of(guild));
+        when(guildMemberRepository.existsByGuildIdAndUserId(10L, 2L)).thenReturn(false);
+        when(guildMemberRepository.findByGuildId(10L)).thenReturn(List.of(
+                new GuildMember(guild, owner),
+                new GuildMember(guild, new User("a", "h")),
+                new GuildMember(guild, new User("b", "h")),
+                new GuildMember(guild, new User("c", "h")),
+                new GuildMember(guild, new User("d", "h"))));
+
+        assertThatThrownBy(() -> guildService.joinGuild(10L, user))
+                .isInstanceOf(GuildFullException.class)
+                .satisfies(e -> assertThat(((GuildFullException) e).getCapacity()).isEqualTo(GuildService.MAX_GUILD_MEMBERS));
         verify(guildMemberRepository, never()).save(any());
     }
 

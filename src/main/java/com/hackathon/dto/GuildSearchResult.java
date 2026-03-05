@@ -24,4 +24,7 @@ public class GuildSearchResult {
 
     /** 現在のユーザーが参加済みかどうか */
     private final boolean joined;
+
+    /** 定員に達しており参加できないかどうか */
+    private final boolean full;
 }

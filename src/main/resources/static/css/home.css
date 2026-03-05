@@ -535,8 +535,8 @@ body {
     font-weight: 600;
 }
 
-/* 直近の学習記録 */
-.recent-records {
+/* 学習記録グラフ */
+.learning-chart-wrap {
     margin-top: 1.5rem;
     padding: 1rem;
     background: rgba(255, 255, 255, 0.06);
@@ -544,45 +544,44 @@ body {
     border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-.recent-records h3 {
+.learning-chart-wrap h3 {
     margin: 0 0 0.75rem 0;
     font-size: 1.1rem;
     color: #e8e8e8;
 }
 
-.recent-records-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
+.chart-period-tabs {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
 }
 
-.recent-record-item {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    align-items: baseline;
-    padding: 0.5rem 0;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+.chart-period-tabs a {
+    display: inline-block;
+    padding: 0.4rem 0.9rem;
+    background: rgba(255, 255, 255, 0.08);
+    color: #a0a0a0;
+    text-decoration: none;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
     font-size: 0.95rem;
 }
 
-.recent-record-item:last-child {
-    border-bottom: none;
+.chart-period-tabs a:hover {
+    color: #e8e8e8;
+    background: rgba(255, 255, 255, 0.12);
 }
 
-.recent-record-date {
-    color: #a0a0a0;
-    min-width: 8rem;
-}
-
-.recent-record-minutes {
-    font-weight: 600;
+.chart-period-tabs a.active {
+    background: rgba(233, 69, 96, 0.3);
     color: #ff6b6b;
+    border-color: rgba(233, 69, 96, 0.5);
 }
 
-.recent-record-memo {
-    color: #c0c0c0;
-    font-size: 0.9rem;
+.chart-container {
+    position: relative;
+    height: 220px;
+    width: 100%;
 }
 
 /* ギルド速報 */
@@ -850,6 +849,24 @@ body {
     border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
 
+.member-list .member-info {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.member-list .member-icon-wrap {
+    flex-shrink: 0;
+}
+
+.member-list .member-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+    vertical-align: middle;
+}
+
 .member-list .status {
     font-size: 0.8rem;
     padding: 0.2rem 0.5rem;
@@ -923,26 +940,6 @@ body {
 }
 
 /* ランキング */
-.ranking-tabs {
-    display: flex;
-    gap: 0.5rem;
-    margin-bottom: 1rem;
-}
-
-.ranking-tabs a {
-    padding: 0.5rem 1rem;
-    border-radius: 8px;
-    background: rgba(255, 255, 255, 0.08);
-    color: #a0a0a0;
-    text-decoration: none;
-    font-weight: 500;
-}
-
-.ranking-tabs a.active {
-    background: rgba(233, 69, 96, 0.3);
-    color: #ff6b6b;
-}
-
 .rank-table {
     width: 100%;
     border-collapse: collapse;
@@ -1072,6 +1069,11 @@ body {
 
 .guild-item .name {
     font-weight: 600;
+}
+
+.guild-item .badge-full {
+    background: rgba(148, 163, 184, 0.3);
+    color: #94a3b8;
 }
 
 .guild-item .desc {

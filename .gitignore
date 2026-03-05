@@ -7,3 +7,7 @@ __pycache__/
 target/
 dist/
 spring-boot-devtools.properties
+docs/
+uploads/
+.m2/
+.idea/

@@ -47,15 +47,29 @@ http://localhost:8080/
 
 #### データの中身を確認
 
-PGPASSWORD="${POSTGRES_PASSWORD:-password}" psql -h "${POSTGRES_HOST:-localhost}" -U "${POSTGRES_USER:-user}" -d "${POSTGRES_DB:-hackathon_db}" -c "
-SELECT * FROM users;
-SELECT * FROM learning_records;
-SELECT * FROM guilds;
-SELECT * FROM guild_members;
-"
+PGPASSWORD=password psql -h db -p 5432 -U user -d hackathon_db \
+  -c "SELECT * FROM users;" \
+  -c "SELECT * FROM learning_records;" \
+  -c "SELECT * FROM guilds;" \
+  -c "SELECT * FROM guild_members;" \
+  -c "SELECT * FROM guild_posts;" \
+  > /tmp/all_tables.txt 2>&1
+  
+cat /tmp/all_tables.txt
 
 ### 5. テストのみ実行
 
 ```bash
 mvn test
 ```
+
+### 6. 発表資料（.pptx）の生成
+
+ハッカソン発表用の PowerPoint 資料を生成する場合:
+
+```bash
+python3 scripts/create-presentation.py
+```
+
+出力: `docs/hackathon-presentation.pptx`  
+（Python 標準ライブラリのみで動作。よりリッチなレイアウトが必要な場合は `pip install python-pptx` を実行してから同じコマンドを実行すると、python-pptx で再生成される。）

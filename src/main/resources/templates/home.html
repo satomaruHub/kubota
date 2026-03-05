@@ -54,7 +54,7 @@
       <a th:href="@{/home(tab='learning')}" th:classappend="${activeTab == 'learning'} ? 'active' : ''">ホーム</a>
       <a th:href="@{/home(tab='guild', guildQuery=${guildQuery})}"
         th:classappend="${activeTab == 'guild'} ? 'active' : ''">ギルド</a>
-      <a th:href="@{/home(tab='ranking', rankingType=${rankingType})}"
+      <a th:href="@{/home(tab='ranking')}"
         th:classappend="${activeTab == 'ranking'} ? 'active' : ''">ランキング</a>
     </nav>
 
@@ -107,8 +107,8 @@
               th:text="${dashboardStats.guildWorldRank}">0</span> 位！</p>
           <p th:if="${dashboardStats.guildWorldRank == 0}">ギルドに参加するとランキングに参加できます。</p>
         </div>
-        <div class="campfire-members" id="campfire-members" th:if="${myGuild != null && !myGuild.members.isEmpty()}">
-          <div th:each="m : ${myGuild.members}" class="campfire-member-avatar" th:title="${m.loginId}">
+        <div class="campfire-members" id="campfire-members" th:if="${campfireMembers != null && !campfireMembers.isEmpty()}">
+          <div th:each="m : ${campfireMembers}" class="campfire-member-avatar" th:title="${m.loginId}">
             <img th:if="${m.iconFileName}" th:src="@{/images/icons/}+${m.iconFileName}"
               th:alt="${m.loginId + ' さんのアイコン'}" width="40" height="40" loading="lazy"
               th:onerror="this.src=@{/images/default-avatar.svg};this.onerror=null" />
@@ -116,15 +116,17 @@
               th:alt="${m.loginId + ' さんのアイコン'}" width="40" height="40" loading="lazy" />
           </div>
         </div>
-        <div class="recent-records" th:if="${recentRecords != null && !recentRecords.isEmpty()}">
-          <h3>直近の学習記録</h3>
-          <ul class="recent-records-list">
-            <li th:each="r : ${recentRecords}" class="recent-record-item">
-              <span class="recent-record-date" th:text="${r.recordedAtFormatted}">日時</span>
-              <span class="recent-record-minutes" th:text="${r.minutes} + ' 分'">0 分</span>
-              <span class="recent-record-memo" th:if="${r.memo != null && !r.memo.isEmpty()}" th:text="${r.memo}">メモ</span>
-            </li>
-          </ul>
+        <div class="learning-chart-wrap">
+          <h3>学習記録（過去3ヶ月）</h3>
+          <div class="chart-period-tabs">
+            <a th:each="monthTab : ${chartMonthTabs}"
+              th:href="@{/home(tab='learning', chartYearMonth=${monthTab.value})}"
+              th:classappend="${chartYearMonth == monthTab.value} ? 'active' : ''"
+              th:text="${monthTab.label}">3月</a>
+          </div>
+          <div class="chart-container">
+            <canvas id="learningChart" width="400" height="200"></canvas>
+          </div>
         </div>
       </section>
 
@@ -138,8 +140,17 @@
           <h4>メンバー（今月の貢献度順）</h4>
           <ul class="member-list">
             <li th:each="m : ${myGuild.members}">
-              <span><span th:text="${m.loginId}">id</span> <span class="member-level"
-                  th:text="'Lv.' + ${m.level}">Lv.1</span> — 今月 <span th:text="${m.monthlyExp}">0</span> EXP</span>
+              <span class="member-info">
+                <span class="member-icon-wrap" th:title="${m.loginId}">
+                  <img th:if="${m.iconFileName}" th:src="@{/images/icons/}+${m.iconFileName}"
+                    th:alt="${m.loginId + ' さんのアイコン'}" width="32" height="32" loading="lazy" class="member-icon"
+                    th:onerror="this.src=@{/images/default-avatar.svg};this.onerror=null" />
+                  <img th:unless="${m.iconFileName}" th:src="@{/images/default-avatar.svg}"
+                    th:alt="${m.loginId + ' さんのアイコン'}" width="32" height="32" loading="lazy" class="member-icon" />
+                </span>
+                <span><span th:text="${m.loginId}">id</span> <span class="member-level"
+                    th:text="'Lv.' + ${m.level}">Lv.1</span> — 今月 <span th:text="${m.monthlyExp}">0</span> EXP</span>
+              </span>
               <span class="status" th:classappend="${m.status == '本日完了'} ? '' : 'learning'"
                 th:text="${m.status}">学習中</span>
             </li>
@@ -191,10 +202,11 @@
               <div>
                 <span class="name" th:text="${g.name}"></span>
                 <span th:if="${g.joined}" class="badge">参加中</span>
+                <span th:if="${g.full && !g.joined}" class="badge badge-full">満員</span>
                 <p class="desc" th:if="${g.description}" th:text="${g.description}"></p>
                 <p class="guild-master" th:text="'オーナー: ' + ${g.ownerLoginId}"></p>
               </div>
-              <form th:if="${!g.joined}" th:action="@{/home/guild/join/{id}(id=${g.id})}" method="post"
+              <form th:if="${!g.joined && !g.full}" th:action="@{/home/guild/join/{id}(id=${g.id})}" method="post"
                 class="guild-join-form">
                 <input th:if="${_csrf != null}" type="hidden" th:name="${_csrf.parameterName}"
                   th:value="${_csrf.token}" />
@@ -208,19 +220,13 @@
       <!-- ランキングタブ -->
       <section th:if="${activeTab == 'ranking'}">
         <h2>ワールドランキング</h2>
-        <div class="ranking-tabs">
-          <a th:href="@{/home(tab='ranking', rankingType='monthly')}"
-            th:classappend="${rankingType == 'monthly'} ? 'active' : ''">今月のランキング</a>
-          <a th:href="@{/home(tab='ranking', rankingType='alltime')}"
-            th:classappend="${rankingType == 'alltime'} ? 'active' : ''">歴代（累計）ランキング</a>
-        </div>
         <p class="empty" th:if="${#lists.isEmpty(guildRanking)}">まだギルドがありません。ギルドタブで作成しましょう。</p>
         <table class="rank-table" th:if="${!#lists.isEmpty(guildRanking)}">
           <thead>
             <tr>
               <th>順位</th>
               <th>ギルド名</th>
-              <th th:text="${rankingType == 'monthly'} ? '今月の獲得EXP' : '累計EXP'">EXP</th>
+              <th>今月の獲得EXP</th>
             </tr>
           </thead>
           <tbody>
@@ -274,10 +280,55 @@
       recordedExp: /*[[${recordedExp}]]*/ null,
       levelUp: /*[[${levelUp}]]*/ false,
       newLevel: /*[[${newLevel}]]*/ null,
-      expToNextLevel: /*[[${expToNextLevel}]]*/ null
+      expToNextLevel: /*[[${expToNextLevel}]]*/ null,
+      chartLabels: /*[[${chartData != null ? chartData.labels : null}]]*/ [],
+      chartData: /*[[${chartData != null ? chartData.data : null}]]*/ []
     };
   </script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" crossorigin="anonymous"></script>
   <script th:src="@{/js/home.js}" src="/js/home.js"></script>
+  <script th:inline="javascript">
+    (function() {
+      var data = window.__HOME_PAGE_DATA__;
+      if (data && data.chartLabels && data.chartData) {
+        var canvas = document.getElementById('learningChart');
+        if (canvas) {
+          var ctx = canvas.getContext('2d');
+          new Chart(ctx, {
+            type: 'bar',
+            data: {
+              labels: data.chartLabels,
+              datasets: [{
+                label: '学習時間（分）',
+                data: data.chartData,
+                backgroundColor: 'rgba(233, 69, 96, 0.6)',
+                borderColor: 'rgba(233, 69, 96, 1)',
+                borderWidth: 1
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: true,
+              plugins: {
+                legend: { display: false }
+              },
+              scales: {
+                y: {
+                  beginAtZero: true,
+                  ticks: { color: '#a0a0a0' },
+                  grid: { color: 'rgba(255,255,255,0.08)' }
+                },
+                x: {
+                  ticks: { color: '#a0a0a0', maxRotation: 45 },
+                  grid: { color: 'rgba(255,255,255,0.08)' }
+                }
+              }
+            }
+          });
+        }
+      }
+    })();
+  </script>
 </body>
 
 </html>

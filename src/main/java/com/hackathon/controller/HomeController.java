@@ -3,12 +3,16 @@ package com.hackathon.controller;
 import com.hackathon.domain.LearningRecord;
 import com.hackathon.domain.User;
 import com.hackathon.handler.LoginSuccessHandler;
+import com.hackathon.dto.CampfireMemberDto;
+import com.hackathon.dto.ChartMonthTab;
 import com.hackathon.dto.DashboardStats;
 import com.hackathon.dto.GuildForm;
 import com.hackathon.dto.LearningRecordForm;
+import com.hackathon.dto.MyGuildDto;
 import com.hackathon.dto.RegisterForm;
 import com.hackathon.dto.SessionUser;
 import com.hackathon.repository.UserRepository;
+import com.hackathon.service.GuildFullException;
 import com.hackathon.service.GuildService;
 import com.hackathon.service.IconStorageService;
 import com.hackathon.service.LearningService;
@@ -35,6 +39,8 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
+import java.util.stream.Stream;
 
 /**
  * ホーム・登録・学習記録・ギルド関連の画面を扱うコントローラ。
@@ -96,7 +102,7 @@ public class HomeController {
             @SessionAttribute(name = LoginSuccessHandler.SESSION_ATTRIBUTE_USER, required = false) SessionUser sessionUser,
             @RequestParam(name = "tab", required = false, defaultValue = "learning") String tab,
             @RequestParam(name = "guildQuery", required = false) String guildQuery,
-            @RequestParam(name = "rankingType", required = false, defaultValue = "monthly") String rankingType,
+            @RequestParam(name = "chartYearMonth", required = false) String chartYearMonth,
             Model model) {
         if (sessionUser == null) {
             return "redirect:/index";
@@ -119,6 +125,13 @@ public class HomeController {
 
         List<LearningRecord> recentRecords = learningService.getRecentRecords(sessionUser.getId(), 10);
         model.addAttribute("recentRecords", recentRecords);
+        YearMonth now = YearMonth.now();
+        YearMonth selectedMonth = parseChartYearMonth(chartYearMonth, now);
+        model.addAttribute("chartYearMonth", selectedMonth.toString());
+        model.addAttribute("chartMonthTabs", Stream.of(now, now.minusMonths(1), now.minusMonths(2))
+                .map(ym -> new ChartMonthTab(ym.getMonthValue() + "月", ym.toString()))
+                .toList());
+        model.addAttribute("chartData", learningService.getDailyLearningChartForMonth(sessionUser.getId(), selectedMonth));
         if (!model.containsAttribute("learningRecordForm")) {
             model.addAttribute("learningRecordForm", new LearningRecordForm());
         }
@@ -128,11 +141,19 @@ public class HomeController {
         }
         model.addAttribute("guildSearchResults", guildService.searchGuilds(guildQuery, sessionUser.getId()));
         model.addAttribute("guildQuery", guildQuery != null ? guildQuery : "");
-        model.addAttribute("myGuild", guildService.getMyGuild(sessionUser.getId()).orElse(null));
+        Optional<MyGuildDto> myGuildOpt = guildService.getMyGuild(sessionUser.getId());
+        model.addAttribute("myGuild", myGuildOpt.orElse(null));
+        List<CampfireMemberDto> campfireMembers = myGuildOpt
+                .map(g -> g.getMembers().stream()
+                        .filter(m -> "本日完了".equals(m.getStatus()))
+                        .map(m -> new CampfireMemberDto(m.getLoginId(), m.getIconFileName()))
+                        .toList())
+                .orElseGet(() -> learningService.hasRecordedToday(sessionUser.getId())
+                        ? List.of(new CampfireMemberDto(sessionUser.getLoginId(), sessionUser.getIconFileName()))
+                        : List.of());
+        model.addAttribute("campfireMembers", campfireMembers);
 
-        boolean useMonthlyRanking = "monthly".equalsIgnoreCase(rankingType);
-        model.addAttribute("rankingType", rankingType);
-        model.addAttribute("guildRanking", useMonthlyRanking ? guildService.getGuildRankingMonthly() : guildService.getGuildRanking());
+        model.addAttribute("guildRanking", guildService.getGuildRankingMonthly());
         model.addAttribute("myGuildId", guildService.getMyGuild(sessionUser.getId()).map(g -> g.getGuildId()).orElse(null));
 
         return "home";
@@ -233,7 +254,12 @@ public class HomeController {
             return "redirect:/index";
         }
         User user = userRepository.findById(sessionUser.getId()).orElseThrow();
-        guildService.joinGuild(guildId, user);
+        try {
+            guildService.joinGuild(guildId, user);
+        } catch (GuildFullException e) {
+            redirectAttributes.addFlashAttribute("guildError",
+                    "このギルドは定員（" + e.getCapacity() + "人）に達しているため参加できません。");
+        }
         redirectAttributes.addAttribute("tab", "guild");
         return "redirect:/home";
     }
@@ -392,5 +418,23 @@ public class HomeController {
             redirectAttributes.addFlashAttribute("iconError", "アイコンの保存に失敗しました");
         }
         return "redirect:/home";
+    }
+
+    /**
+     * chartYearMonth リクエストパラメータを YearMonth にパースする。無効または未指定の場合はデフォルトを返す。
+     *
+     * @param chartYearMonth "yyyy-MM" 形式（null または空白可）
+     * @param defaultMonth パース失敗時のデフォルト
+     * @return パース結果またはデフォルト
+     */
+    private YearMonth parseChartYearMonth(String chartYearMonth, YearMonth defaultMonth) {
+        if (chartYearMonth == null || chartYearMonth.isBlank()) {
+            return defaultMonth;
+        }
+        try {
+            return YearMonth.parse(chartYearMonth);
+        } catch (Exception e) {
+            return defaultMonth;
+        }
     }
 }
